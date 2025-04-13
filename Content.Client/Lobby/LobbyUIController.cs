@@ -150,9 +150,11 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
     public void OnStateExited(LobbyState state)
     {
         PreviewPanel?.SetLoaded(false);
-        _profileEditor?.Dispose();
-        _characterSetup?.Dispose();
-        _jobPriorityEditor?.Dispose();
+
+        if (_stateManager.CurrentState is LobbyState lobby)
+        {
+            lobby.Lobby?.CharacterSetupState.RemoveAllChildren();
+        }
 
         _characterSetup = null;
         _profileEditor = null;
@@ -170,6 +172,7 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         profileEditor.SetProfile(
             (HumanoidCharacterProfile?) _preferencesManager.Preferences?.SelectedCharacter,
             _preferencesManager.Preferences?.SelectedCharacterIndex);
+        _jobPriorityEditor?.LoadJobPriorities(_preferencesManager.Preferences?.JobPriorities);
     }
 
     /// <summary>
@@ -335,8 +338,6 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         {
             _preferencesManager.SetCharacterEnable(args.Item1, args.Item2);
             _characterSetup?.ReloadCharacterPickers();
-            if (_profileEditor.Profile != null)
-                _profileEditor.Profile.Enabled = args.Item2;
         };
 
         if (_stateManager.CurrentState is LobbyState lobby)

@@ -27,8 +27,7 @@ public sealed partial class JobPriorityEditor : BoxContainer
     private readonly Dictionary<string, BoxContainer> _jobCategories = new();
     private readonly List<(string, RequirementsSelector)> _jobPriorities = new();
 
-    public Dictionary<ProtoId<JobPrototype>, JobPriority> SavedJobPriorities = new();
-    public Dictionary<ProtoId<JobPrototype>, JobPriority> SelectedJobPriorities = new();
+    public Dictionary<ProtoId<JobPrototype>, JobPriority> SelectedJobPriorities { get; private set; } = new();
 
     public event Action<Dictionary<ProtoId<JobPrototype>, JobPriority>>? Save;
 
@@ -45,15 +44,16 @@ public sealed partial class JobPriorityEditor : BoxContainer
 
         ResetButton.OnPressed += args =>
         {
-            SelectedJobPriorities = SavedJobPriorities.ShallowClone();
+            SelectedJobPriorities = _preferencesManager.Preferences?.JobPriorities.ShallowClone() ??  new Dictionary<ProtoId<JobPrototype>, JobPriority>();
             UpdateJobPriorities();
+            SetDirty();
         };
 
         SaveButton.OnPressed += args =>
         {
             Save?.Invoke(SelectedJobPriorities);
-            SavedJobPriorities = SelectedJobPriorities.ShallowClone();
             UpdateJobPriorities();
+            SetDirty();
         };
 
         RefreshJobs();
@@ -209,6 +209,7 @@ public sealed partial class JobPriorityEditor : BoxContainer
         }
 
         UpdateJobPriorities();
+        SetDirty();
     }
 
     /// <summary>
@@ -225,14 +226,23 @@ public sealed partial class JobPriorityEditor : BoxContainer
     private void SetDirty()
     {
         // If it equals default then reset the button.
-        if (SavedJobPriorities.Equals(SelectedJobPriorities))
+        var savedJobPriorities = _preferencesManager.Preferences?.JobPriorities ?? new Dictionary<ProtoId<JobPrototype>, JobPriority>();
+        if (!SelectedJobPriorities.Keys.ToHashSet().SetEquals(savedJobPriorities.Keys.ToHashSet()))
         {
-            IsDirty = false;
+            IsDirty = true;
             return;
         }
 
-        // TODO: Check if profile matches default.
-        IsDirty = true;
+        foreach (var (job, prio) in SelectedJobPriorities)
+        {
+            if (prio != savedJobPriorities.GetValueOrDefault(job))
+            {
+                IsDirty = true;
+                return;
+            }
+        }
+
+        IsDirty = false;
     }
 
     private bool _isDirty;
@@ -254,6 +264,20 @@ public sealed partial class JobPriorityEditor : BoxContainer
     {
         SaveButton.Disabled = !IsDirty;
         ResetButton.Disabled = !IsDirty;
+    }
+
+    public void LoadJobPriorities()
+    {
+        SelectedJobPriorities = _preferencesManager.Preferences?.JobPriorities.ShallowClone() ??  new Dictionary<ProtoId<JobPrototype>, JobPriority>();
+        UpdateJobPriorities();
+        SetDirty();
+    }
+
+    public void LoadJobPriorities(Dictionary<ProtoId<JobPrototype>,JobPriority>? jobPriorities)
+    {
+        SelectedJobPriorities = jobPriorities?.ShallowClone() ?? new Dictionary<ProtoId<JobPrototype>, JobPriority>();
+        UpdateJobPriorities();
+        SetDirty();
     }
 }
 
