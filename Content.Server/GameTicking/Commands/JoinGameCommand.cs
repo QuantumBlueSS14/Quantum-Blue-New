@@ -1,4 +1,5 @@
 using Content.Server.Administration.Managers;
+using Content.Server.Preferences.Managers;
 using Content.Server.Station.Systems;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
@@ -18,6 +19,7 @@ namespace Content.Server.GameTicking.Commands
         [Dependency] private readonly IAdminManager _adminManager = default!;
         [Dependency] private readonly IConfigurationManager _cfg = default!;
         [Dependency] private readonly ILogManager _logManager = default!;
+        [Dependency] private readonly IServerPreferencesManager _preferencesManager = default!;
 
         private readonly ISawmill _sawmill;
 

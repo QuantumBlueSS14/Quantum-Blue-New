@@ -48,6 +48,8 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
     private JobPriorityEditor? _jobPriorityEditor;
     private CharacterSetupGuiSavePanel? _savePanel;
 
+    public event Action? OnAnyCharacterOrJobChange;
+
     /// <summary>
     /// This is the characher preview panel in the chat. This should only update if their character updates.
     /// </summary>
@@ -180,22 +182,7 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
     /// </summary>
     private void RefreshLobbyPreview()
     {
-        if (PreviewPanel == null)
-            return;
-
-        // Get selected character, load it, then set it
-        var character = _preferencesManager.Preferences?.SelectedCharacter;
-
-        if (character is not HumanoidCharacterProfile humanoid)
-        {
-            PreviewPanel.SetSprite(EntityUid.Invalid);
-            PreviewPanel.SetSummaryText(string.Empty);
-            return;
-        }
-
-        var dummy = LoadProfileEntity(humanoid, null, true);
-        PreviewPanel.SetSprite(dummy);
-        PreviewPanel.SetSummaryText(humanoid.Summary);
+        PreviewPanel?.Refresh();
     }
 
     private void RefreshProfileEditor()
@@ -223,6 +210,7 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
             return;
 
         _preferencesManager.UpdateCharacter(EditedProfile, EditedSlot.Value);
+        OnAnyCharacterOrJobChange?.Invoke();
         ReloadCharacterSetup();
     }
 
@@ -238,6 +226,8 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         {
             lobbyGui.SwitchState(LobbyGui.LobbyGuiState.Default);
         }
+
+        RefreshLobbyPreview();
     }
 
     private void OpenSavePanel()
@@ -316,6 +306,7 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
             // TODO: We don't care about the "selected character" anymore
             _preferencesManager.SelectCharacter(args);
             ReloadCharacterSetup();
+            OnAnyCharacterOrJobChange?.Invoke();
         };
 
         _characterSetup.DeleteCharacter += args =>
@@ -332,12 +323,15 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
                 // Only need to reload character pickers
                 _characterSetup?.ReloadCharacterPickers();
             }
+
+            OnAnyCharacterOrJobChange?.Invoke();
         };
 
         _characterSetup.SetCharacterEnable += args =>
         {
             _preferencesManager.SetCharacterEnable(args.Item1, args.Item2);
             _characterSetup?.ReloadCharacterPickers();
+            OnAnyCharacterOrJobChange?.Invoke();
         };
 
         if (_stateManager.CurrentState is LobbyState lobby)

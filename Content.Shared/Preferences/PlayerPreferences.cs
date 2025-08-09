@@ -43,6 +43,11 @@ namespace Content.Shared.Preferences
             ConstructionFavorites = constructionFavorites ?? [];
         }
 
+        private static Dictionary<ProtoId<JobPrototype>, JobPriority> SanitizeJobPriorities(Dictionary<ProtoId<JobPrototype>, JobPriority> jobPriorities)
+        {
+            return jobPriorities.Where(kvp => kvp.Value != JobPriority.Never).ToDictionary();
+        }
+
         /// <summary>
         ///     All player characters.
         /// </summary>
