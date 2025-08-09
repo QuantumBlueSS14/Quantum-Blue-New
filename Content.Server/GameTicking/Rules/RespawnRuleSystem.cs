@@ -3,6 +3,7 @@ using Content.Server.Database.Migrations.Postgres;
 using Content.Server.GameTicking.Rules.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.Chat;
+using Content.Shared.Humanoid; //Funky #1290
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mind;
@@ -25,6 +26,7 @@ public sealed class RespawnRuleSystem : GameRuleSystem<RespawnDeadRuleComponent>
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPlayerManager _playerManager = default!;
     [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly SharedHumanoidAppearanceSystem _appearance = default!; //Funky #1290
 
     /// <inheritdoc/>
     public override void Initialize()
