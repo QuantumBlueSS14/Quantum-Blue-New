@@ -142,7 +142,7 @@ namespace Content.Server.Administration.Systems
                     var pref = _prefsManager.GetPreferences(targetActor.PlayerSession.UserId);
                     foreach (var (slot, profile) in pref.Characters)
                     {
-                        if (profile is not HumanoidCharacterProfile humanoid)
+                        if (profile is not HumanoidCharacterProfile humanoidProfile) //Funky #1368 - JoulesBerg
                             continue;
 
                         args.Verbs.Add(new Verb()
@@ -159,8 +159,7 @@ namespace Content.Server.Administration.Systems
 
                                 var stationUid = _stations.GetOwningStation(args.Target);
 
-                                var profile = _humanoidAppearance.GetBaseProfile(args.Target);
-                                var mobUid = _spawning.SpawnPlayerMob(coords.Value, null, profile, stationUid);
+                                var mobUid = _spawning.SpawnPlayerMob(coords.Value, null, humanoidProfile, stationUid);
 
                                 if (_mindSystem.TryGetMind(args.Target, out var mindId, out var mindComp))
                                     _mindSystem.TransferTo(mindId, mobUid, true, mind: mindComp);
