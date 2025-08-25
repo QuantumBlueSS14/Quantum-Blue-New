@@ -460,15 +460,10 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
     {
         _adminLogger.Add(LogType.AntagSelection, $"Start trying to make {session} become the antagonist: {ToPrettyString(ent)}");
 
-        if (checkPref && !HasPrimaryAntagPreference(session, def, ent.Comp.SelectionTime))
+        //Funky #1421 - Validate the session before checking the pool or the spawned character.
+        if (!IsSessionValid(ent, session, def))
         {
-            _adminLogger.Add(LogType.AntagSelection, $"{session} didn't have antagonist preference for {ToPrettyString(ent)}");
-            return false;
-        }
-
-        if (!IsSessionValid(ent, session, def) || !IsEntityValid(session?.AttachedEntity, def))
-        {
-            _adminLogger.Add(LogType.AntagSelection, $"{session} didn't have valid session/entity for {ToPrettyString(ent)}"); // QB edit: preserve explicit admin-log reasoning when selection fails at validation gates.
+            _adminLogger.Add(LogType.AntagSelection, $"{session} didn't have valid session");
             return false;
         }
 
