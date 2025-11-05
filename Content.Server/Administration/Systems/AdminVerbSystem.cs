@@ -26,6 +26,7 @@ using Content.Shared.Verbs;
 using Content.Server.Preferences.Managers; //Funky #1290
 using Content.Shared.Preferences; //Funky #1290
 using Content.Shared.Humanoid; //Funky #1290
+using Content.Server.Traits; // QB
 using Robust.Server.Console;
 using Robust.Server.GameObjects;
 using Robust.Server.Player;
@@ -70,6 +71,7 @@ namespace Content.Server.Administration.Systems
         [Dependency] private readonly StationSpawningSystem _spawning = default!;
         [Dependency] private readonly IServerPreferencesManager _prefsManager = default!; //Funky #1290
         [Dependency] private readonly SharedHumanoidAppearanceSystem _humanoidAppearance = default!; //Funky #1290
+        [Dependency] private readonly TraitSystem _traits = default!; // QB
         [Dependency] private readonly ExamineSystemShared _examine = default!;
         [Dependency] private readonly AdminFrozenSystem _freeze = default!;
         [Dependency] private readonly IPlayerManager _playerManager = default!;
@@ -184,6 +186,9 @@ namespace Content.Server.Administration.Systems
                         var mob = _spawning.SpawnPlayerMob(coords.Value, null, character, station);
                         if (transferMind && _mindSystem.TryGetMind(args.Target, out var mindId, out var mind))
                             _mindSystem.TransferTo(mindId, mob, true, mind: mind);
+
+                        //Funky 8adebd2391a (taydeo) - QB applies traits after transfer for role blacklists.
+                        _traits.ApplyTraits(mob, character);
                     }
                     // QB end
 
