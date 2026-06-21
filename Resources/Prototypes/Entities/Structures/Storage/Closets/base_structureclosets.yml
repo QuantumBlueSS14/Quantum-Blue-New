@@ -108,7 +108,9 @@
         Blunt: 10
     staminaCost: 35
   - type: AcousticData # VDS
-    absorption: 15
+    absorption: 0.085
+    transmission: 0.9
+    reflectivity: 1.005
     reflectRay: true
 
 # steel closet base (that can be constructed/deconstructed)
@@ -314,5 +316,7 @@
     stateDoorClosed: door
   - type: LockVisuals
   - type: AcousticData # VDS
-    absorption: 20
+    absorption: 0.095
+    transmission: 0.85
+    reflectivity: 1.008
     reflectRay: true
