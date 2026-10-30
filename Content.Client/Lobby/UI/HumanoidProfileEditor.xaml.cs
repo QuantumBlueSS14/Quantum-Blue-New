@@ -103,10 +103,10 @@ using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Direction = Robust.Shared.Maths.Direction;
-// Begin QB - Character Records
+// Begin CD - Character Records
 using Content.Client._CD.Records.UI;
 using Content.Shared._CD.Records;
-// End QB - Character Records
+// End CD - Character Records
 using Content.Shared._Impstation.Traits; // imp
 
 namespace Content.Client.Lobby.UI
@@ -179,9 +179,9 @@ namespace Content.Client.Lobby.UI
 
         private static readonly ProtoId<GuideEntryPrototype> DefaultSpeciesGuidebook = "Species";
 
-        // Begin QB - Station Records
+        // Begin CD - Station Records
         private readonly RecordEditorGui _recordsTab;
-        // End QB - Station Records
+        // End CD - Station Records
 
         public event Action<List<ProtoId<GuideEntryPrototype>>>? OnOpenGuidebook;
 
@@ -505,7 +505,7 @@ namespace Content.Client.Lobby.UI
 
             #endregion Markings
 
-            // Begin QB - Character Records
+            // Begin CD - Character Records
             #region CosmaticRecords
 
             _recordsTab = new RecordEditorGui(UpdateProfileRecords);
@@ -513,7 +513,7 @@ namespace Content.Client.Lobby.UI
             TabContainer.SetTabTitle(TabContainer.ChildCount - 1, Loc.GetString("humanoid-profile-editor-cd-records-tab"));
 
             #endregion CosmaticRecords
-            // End QB - Character Records
+            // End CD - Character Records
 
             RefreshFlavorText();
 
@@ -794,8 +794,8 @@ namespace Content.Client.Lobby.UI
             AntagList.RemoveAllChildren();
             var items = new[]
             {
-                ("humanoid-profile-editor-antag-preference-yes-button", 0),
-                ("humanoid-profile-editor-antag-preference-no-button", 1)
+                ("humanoid-profile-editor-antag-preference-disabled-button", 1), // QB edit
+                ("humanoid-profile-editor-antag-preference-enabled-button", 0) // QB edit
             };
 
             foreach (var antag in _prototypeManager.EnumeratePrototypes<AntagPrototype>().OrderBy(a => Loc.GetString(a.Name)))
@@ -817,7 +817,7 @@ namespace Content.Client.Lobby.UI
                 var title = Loc.GetString(antag.Name);
                 var description = Loc.GetString(antag.Objective);
                 selector.Setup(items, title, 250, description, guides: antag.Guides);
-                selector.Select(Profile?.AntagPreferences.Contains(antag.ID) == true ? 0 : 1);
+                selector.Select(Profile?.AntagPreferences.Contains(antag.ID) == true ? 1 : 0);
 
                 if (!_requirements.IsAllowed(
                         antag,
@@ -835,7 +835,7 @@ namespace Content.Client.Lobby.UI
 
                 selector.OnSelected += preference =>
                 {
-                    Profile = Profile?.WithAntagPreference(antag.ID, preference == 0);
+                    Profile = Profile?.WithAntagPreference(antag.ID, preference == 1);
                     SetDirty();
                 };
 
@@ -930,9 +930,9 @@ namespace Content.Client.Lobby.UI
             UpdateCMarkingsHair();
             UpdateCMarkingsFacialHair();
 
-            // Begin QB - Character Records
+            // Begin CD - Character Records
             _recordsTab.Update(profile);
-            // End QB - Character Records
+            // End CD - Character Records
 
             RefreshAntags();
             RefreshJobs();
@@ -1008,10 +1008,8 @@ namespace Content.Client.Lobby.UI
 
             var items = new[]
             {
-                ("humanoid-profile-editor-job-priority-never-button", (int) JobPriority.Never),
-                ("humanoid-profile-editor-job-priority-low-button", (int) JobPriority.Low),
-                ("humanoid-profile-editor-job-priority-medium-button", (int) JobPriority.Medium),
-                ("humanoid-profile-editor-job-priority-high-button", (int) JobPriority.High),
+                ("humanoid-profile-editor-job-preference-disabled-button", (int) JobPriority.Never), // QB edit
+                ("humanoid-profile-editor-job-preference-enabled-button", (int) JobPriority.Low), // QB edit
             };
 
             foreach (var department in departments)
@@ -1085,6 +1083,7 @@ namespace Content.Client.Lobby.UI
                     var jobIcon = _prototypeManager.Index(job.Icon);
                     icon.Texture = _sprite.Frame0(jobIcon.Icon);
                     selector.Setup(items, job.LocalizedName, 200, job.LocalizedDescription, icon, job.Guides);
+                    selector.Select(Profile?.JobPreferences.Contains(job.ID) == true ? (int) JobPriority.Low : (int) JobPriority.Never);
 
                     if (!_requirements.IsAllowed(job, (HumanoidCharacterProfile?)_preferencesManager.Preferences?.SelectedCharacter, out var reason))
                     {
@@ -1230,7 +1229,7 @@ namespace Content.Client.Lobby.UI
             UpdateJobPriorities();
         }
 
-        // Start QB - Character Records
+        // Start CD - Character Records
         private void UpdateProfileRecords(PlayerProvidedCharacterRecords records)
         {
             if (Profile is null)
@@ -1238,7 +1237,7 @@ namespace Content.Client.Lobby.UI
             Profile = Profile.WithCDCharacterRecords(records);
             IsDirty = true;
         }
-        // End QB - Character Records
+        // End CD - Character Records
 
         private void OnFlavorTextChange(string content)
         {
