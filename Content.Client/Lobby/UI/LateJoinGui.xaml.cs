@@ -1,42 +1,8 @@
-// SPDX-FileCopyrightText: 2020 ike709 <ike709@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2021 Acruid <shatter66@gmail.com>
-// SPDX-FileCopyrightText: 2021 DrSmugleaf <DrSmugleaf@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2021 Galactic Chimp <63882831+GalacticChimp@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2021 Vera Aguilera Puerto <6766154+Zumorica@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2022 Flipp Syder <76629141+vulppine@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2022 Kevin Zheng <kevinz5000@gmail.com>
-// SPDX-FileCopyrightText: 2022 Martin Petkovski <63034378+martin69420@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2022 Moony <moonheart08@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2022 Morber <14136326+Morb0@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2022 Paul Ritter <ritter.paul1@googlemail.com>
-// SPDX-FileCopyrightText: 2022 Veritius <veritiusgaming@gmail.com>
-// SPDX-FileCopyrightText: 2022 Visne <39844191+Visne@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2022 metalgearsloth <comedian_vs_clown@hotmail.com>
-// SPDX-FileCopyrightText: 2022 mirrorcult <lunarautomaton6@gmail.com>
-// SPDX-FileCopyrightText: 2022 moonheart08 <moonheart08@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2022 wrexbe <81056464+wrexbe@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2023 ElectroJr <leonsfriedrich@gmail.com>
-// SPDX-FileCopyrightText: 2023 PrPleGoo <PrPleGoo@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2023 Ygg01 <y.laughing.man.y@gmail.com>
-// SPDX-FileCopyrightText: 2023 metalgearsloth <31366439+metalgearsloth@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2024 AJCM-git <60196617+AJCM-git@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2024 Aiden <aiden@djkraz.com>
-// SPDX-FileCopyrightText: 2024 Ed <96445749+TheShuEd@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2024 Jake Huxell <JakeHuxell@pm.me>
-// SPDX-FileCopyrightText: 2024 Leon Friedrich <60421075+ElectroJr@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2024 Pieter-Jan Briers <pieterjan.briers+git@gmail.com>
-// SPDX-FileCopyrightText: 2025 Tay <td12233a@gmail.com>
-// SPDX-FileCopyrightText: 2025 slarticodefast <161409025+slarticodefast@users.noreply.github.com>
-// SPDX-FileCopyrightText: 2025 taydeo <td12233a@gmail.com>
-//
-// SPDX-License-Identifier: MIT
-
 using System.Linq;
-using System.Numerics;
 using Content.Client.CrewManifest;
 using Content.Client.GameTicking.Managers;
-using Content.Client.UserInterface.Controls;
 using Content.Client.Players.PlayTimeTracking;
+using Content.Client.UserInterface.Controls;
 using Content.Shared.CCVar;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
@@ -66,10 +32,7 @@ namespace Content.Client.Lobby.UI
         [Dependency] private readonly IClientPreferencesManager _preferencesManager = default!;
         [Dependency] private readonly ISharedPlayerManager _playerManager = default!;
 
-        /// <summary>
-        /// Action invoked when a job is pressed
-        /// </summary>
-        public event Action<(NetEntity, int, string)> SelectedId;
+        public event Action<(NetEntity, int, string)>? SelectedId;
 
         private readonly ClientGameTicker _gameTicker;
         private readonly SpriteSystem _sprites;
@@ -97,7 +60,7 @@ namespace Content.Client.Lobby.UI
                 var (station, slot, jobId) = x;
                 if (slot < 0)
                     return;
-                Logger.InfoS("latejoin", $"Late joining as ID: {jobId}");
+                Logger.InfoS("latejoin", $"Late joining slot {slot} as ID: {jobId}");
                 _consoleHost.ExecuteCommand($"joingame {slot} {CommandParsing.Escape(jobId)} {station}");
                 Close();
             };
@@ -105,12 +68,12 @@ namespace Content.Client.Lobby.UI
             _gameTicker.LobbyJobsAvailableUpdated += JobsAvailableUpdated;
         }
 
-        /// <summary>
-        /// Rebuild all of the character picker buttons
-        /// </summary>
         private void RebuildCharacterList()
         {
             CharacterList.RemoveAllChildren();
+
+            if (!_preferencesManager.ServerDataLoaded)
+                return;
 
             var group = new ButtonGroup();
             var first = !_selectedSlot.HasValue;
@@ -134,7 +97,7 @@ namespace Content.Client.Lobby.UI
                     _selectedSlot = slot;
                     RebuildJobList();
                 };
-                if(first)
+                if (first)
                     first = false;
             }
         }
@@ -161,7 +124,7 @@ namespace Content.Client.Lobby.UI
                     Margin = new Thickness(0, 0, 5f, 0),
                 };
 
-                var collapseButton = new ContainerButton()
+                var collapseButton = new ContainerButton
                 {
                     HorizontalAlignment = HAlignment.Right,
                     ToggleMode = true,
@@ -177,15 +140,15 @@ namespace Content.Client.Lobby.UI
                     }
                 };
 
-                JobList.AddChild(new StripeBack()
+                JobList.AddChild(new StripeBack
                 {
                     Children =
                     {
-                        new PanelContainer()
+                        new PanelContainer
                         {
                             Children =
                             {
-                                new Label()
+                                new Label
                                 {
                                     StyleClasses = { "LabelBig" },
                                     Text = name,
@@ -199,7 +162,7 @@ namespace Content.Client.Lobby.UI
 
                 if (_configManager.GetCVar(CCVars.CrewManifestWithoutEntity))
                 {
-                    var crewManifestButton = new Button()
+                    var crewManifestButton = new Button
                     {
                         Text = Loc.GetString("crew-manifest-button-label")
                     };
@@ -208,7 +171,7 @@ namespace Content.Client.Lobby.UI
                     JobList.AddChild(crewManifestButton);
                 }
 
-                var jobListScroll = new ScrollContainer()
+                var jobListScroll = new ScrollContainer
                 {
                     VerticalExpand = true,
                     Children = { jobList },
@@ -236,11 +199,13 @@ namespace Content.Client.Lobby.UI
                 Array.Sort(departments, DepartmentUIComparer.Instance);
 
                 _jobButtons[id] = new Dictionary<string, List<JobButton>>();
+                _jobCategories[id] = new Dictionary<string, BoxContainer>();
 
                 foreach (var department in departments)
                 {
+                    if (department.ManifestHidden)
+                        continue;
                     var departmentName = Loc.GetString(department.Name);
-                    _jobCategories[id] = new Dictionary<string, BoxContainer>();
                     var stationAvailable = _gameTicker.JobsAvailable[id];
                     var jobsAvailable = new List<JobPrototype>();
 
@@ -254,7 +219,6 @@ namespace Content.Client.Lobby.UI
 
                     jobsAvailable.Sort(JobUIComparer.Instance);
 
-                    // Do not display departments with no jobs available.
                     if (jobsAvailable.Count == 0)
                         continue;
 
@@ -266,16 +230,16 @@ namespace Content.Client.Lobby.UI
                             ("departmentName", departmentName))
                     };
 
-                    if (firstCategory)
-                    {
-                        firstCategory = false;
-                    }
-                    else
+                    if (!firstCategory)
                     {
                         category.AddChild(new Control
                         {
-                            MinSize = new Vector2(0, 23),
+                            MinSize = new System.Numerics.Vector2(0, 23),
                         });
+                    }
+                    else
+                    {
+                        firstCategory = false;
                     }
 
                     category.AddChild(new PanelContainer
@@ -312,7 +276,7 @@ namespace Content.Client.Lobby.UI
 
                         var icon = new TextureRect
                         {
-                            TextureScale = new Vector2(2, 2),
+                            TextureScale = new System.Numerics.Vector2(2, 2),
                             VerticalAlignment = VAlignment.Center
                         };
 
@@ -324,8 +288,7 @@ namespace Content.Client.Lobby.UI
                         jobButton.AddChild(jobSelector);
                         category.AddChild(jobButton);
 
-                        // just send a -1 if there is no selected slot... catch it later
-                        jobButton.OnPressed += _ => SelectedId.Invoke((id, _selectedSlot ?? -1, jobButton.JobId));
+                        jobButton.OnPressed += _ => SelectedId?.Invoke((id, _selectedSlot ?? -1, jobButton.JobId));
 
                         if (!_jobRequirements.IsAllowed(prototype, humanoid, out var reason))
                         {
@@ -340,9 +303,9 @@ namespace Content.Client.Lobby.UI
 
                             jobSelector.AddChild(new TextureRect
                             {
-                                TextureScale = new Vector2(0.4f, 0.4f),
+                                TextureScale = new System.Numerics.Vector2(0.4f, 0.4f),
                                 Stretch = TextureRect.StretchMode.KeepCentered,
-                                Texture = _sprites.Frame0(new SpriteSpecifier.Texture(new ("/Textures/Interface/Nano/lock.svg.192dpi.png"))),
+                                Texture = _sprites.Frame0(new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Nano/lock.svg.192dpi.png"))),
                                 HorizontalExpand = true,
                                 HorizontalAlignment = HAlignment.Right,
                             });
@@ -417,7 +380,7 @@ namespace Content.Client.Lobby.UI
         public string JobId { get; }
         public string JobLocalisedName { get; }
         public int? Amount { get; private set; }
-        private bool _initialised = false;
+        private bool _initialised;
 
         public JobButton(Label jobLabel, ProtoId<JobPrototype> jobId, string jobLocalisedName, int? amount)
         {
@@ -435,6 +398,7 @@ namespace Content.Client.Lobby.UI
             {
                 return;
             }
+
             Amount = amount;
 
             JobLabel.Text = Amount != null ?

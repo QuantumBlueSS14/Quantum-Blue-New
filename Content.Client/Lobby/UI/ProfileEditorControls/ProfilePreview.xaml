@@ -1,4 +1,4 @@
-﻿<BoxContainer xmlns="https://spacestation14.io"
+<BoxContainer xmlns="https://spacestation14.io"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:customControls="clr-namespace:Content.Client.Administration.UI.CustomControls"
               xmlns:profile="clr-namespace:Content.Client.Lobby.UI.ProfileEditorControls"
@@ -6,10 +6,8 @@
               VerticalExpand="True"
               VerticalAlignment="Center">
 
-    <!-- Actual sprite view -->
     <profile:ProfilePreviewSpriteView Name="SpriteView" Scale="8 8" Margin="4" SizeFlagsStretchRatio="1" />
 
-    <!-- Rotation buttons -->
     <BoxContainer Orientation="Horizontal" HorizontalAlignment="Center" Margin="0 5">
         <Button Name="SpriteRotateLeft" Text="◀" StyleClasses="OpenRight" />
         <customControls:VSeparator Margin="2 0 3 0" />

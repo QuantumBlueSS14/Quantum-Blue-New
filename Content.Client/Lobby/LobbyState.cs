@@ -82,6 +82,10 @@ namespace Content.Client.Lobby
             _gameTicker.InfoBlobUpdated += UpdateLobbyUi;
             _gameTicker.LobbyStatusUpdated += LobbyStatusUpdated;
             _gameTicker.LobbyLateJoinStatusUpdated += LobbyLateJoinStatusUpdated;
+            _userInterfaceManager.GetUIController<LobbyUIController>().OnAnyCharacterOrJobChange += UpdateReadyAllowed;
+            if (_preferences.ServerDataLoaded)
+                UpdateReadyAllowed();
+            _preferences.OnServerDataLoaded += UpdateReadyAllowed;
         }
 
         protected override void Shutdown()
@@ -92,6 +96,8 @@ namespace Content.Client.Lobby
             _gameTicker.LobbyStatusUpdated -= LobbyStatusUpdated;
             _gameTicker.LobbyLateJoinStatusUpdated -= LobbyLateJoinStatusUpdated;
             _contentAudioSystem.LobbySoundtrackChanged -= UpdateLobbySoundtrackInfo;
+            _preferences.OnServerDataLoaded -= UpdateReadyAllowed;
+            _userInterfaceManager.GetUIController<LobbyUIController>().OnAnyCharacterOrJobChange -= UpdateReadyAllowed;
 
             _voteManager.ClearPopupContainer();
 
@@ -101,6 +107,19 @@ namespace Content.Client.Lobby
             Lobby!.ManifestButton.OnPressed -= OnManifestPressed; // imp
 
             Lobby = null;
+        }
+
+        private Control GetReadyButtonTooltip(Control sender)
+        {
+            if (!Lobby!.ReadyButton.ToggleMode)
+                return new Tooltip { Text = Loc.GetString("ui-lobby-ready-button-tooltip-join-state") };
+            if (!_preferences.ServerDataLoaded)
+                return new Tooltip { Text = Loc.GetString("ui-lobby-ready-button-tooltip-not-loaded") };
+            if (!_readyPossibleWithCharacters)
+                return new Tooltip { Text = Loc.GetString("ui-lobby-ready-button-tooltip-no-possible-characters") };
+            if (Lobby.ReadyButton.Pressed)
+                return new Tooltip { Text = Loc.GetString("ui-lobby-ready-button-tooltip-is-ready") };
+            return new Tooltip { Text = Loc.GetString("ui-lobby-ready-button-tooltip-is-not-ready") };
         }
 
         public void SwitchState(LobbyGui.LobbyGuiState state)
@@ -187,6 +206,9 @@ namespace Content.Client.Lobby
 
         private void LobbyLateJoinStatusUpdated()
         {
+            if (!_gameTicker.IsGameStarted)
+                return;
+
             Lobby!.ReadyButton.Disabled = _gameTicker.DisallowedLateJoin;
         }
 
@@ -197,6 +219,7 @@ namespace Content.Client.Lobby
                 Lobby!.ReadyButton.Text = Loc.GetString("lobby-state-ready-button-join-state");
                 Lobby!.ReadyButton.ToggleMode = false;
                 Lobby!.ReadyButton.Pressed = false;
+                Lobby!.ReadyButton.Disabled = _gameTicker.DisallowedLateJoin;
                 Lobby!.ObserveButton.Disabled = false;
                 Lobby!.ManifestButton.Disabled = true; //imp
             }
@@ -303,6 +326,25 @@ namespace Content.Client.Lobby
             }
 
             _consoleHost.ExecuteCommand($"toggleready {newReady}");
+        }
+
+        private void UpdateReadyAllowed()
+        {
+            if (!_preferences.ServerDataLoaded)
+                return;
+
+            _readyPossibleWithCharacters = (_preferences.Preferences?.JobPrioritiesFiltered().Count ?? 0) != 0;
+
+            if (Lobby == null || !Lobby.ReadyButton.ToggleMode)
+                return;
+
+            Lobby.ReadyButton.Disabled = !_readyPossibleWithCharacters;
+
+            if (_readyPossibleWithCharacters)
+                return;
+
+            Lobby.ReadyButton.Pressed = false;
+            SetReady(false);
         }
     }
 }

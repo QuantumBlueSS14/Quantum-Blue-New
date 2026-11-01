@@ -22,7 +22,6 @@ namespace Content.Client.Lobby.UI
     public sealed partial class CharacterSetupGui : Control
     {
         [Dependency] private readonly IClientPreferencesManager _preferencesManager = default!;
-        [Dependency] private readonly IEntityManager _entManager = default!;
         [Dependency] private readonly IPrototypeManager _protomanager = default!;
         [Dependency] private readonly ISharedPlayerManager _playerManager = default!;
         [Dependency] private readonly IResourceCache _resourceCache = default!;
@@ -107,11 +106,15 @@ namespace Content.Client.Lobby.UI
             foreach (var (slot, character) in _preferencesManager.Preferences!.Characters)
             {
                 numberOfFullSlots++;
-                var characterPickerButton = new CharacterPickerButton(_entManager,
+                if (character is not HumanoidCharacterProfile humanoid)
+                    continue;
+
+                var characterPickerButton = new CharacterPickerButton(
+                    _preferencesManager,
                     _protomanager,
                     _playerManager,
                     characterButtonsGroup,
-                    character,
+                    humanoid,
                     slot == selectedSlot);
 
                 Characters.AddChild(characterPickerButton);

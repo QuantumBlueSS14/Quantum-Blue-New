@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Content.Client.Guidebook;
 using Content.Client.Humanoid;
@@ -195,6 +196,9 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
     private void SaveJobPriorities(Dictionary<ProtoId<JobPrototype>, JobPriority> newJobPriorities)
     {
         _preferencesManager.UpdateJobPriorities(newJobPriorities);
+        var (characterGui, _) = EnsureGui();
+        characterGui.ReloadCharacterPickers();
+        OnAnyCharacterOrJobChange?.Invoke();
     }
 
     private void SaveProfile()
@@ -364,9 +368,51 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
     /// </summary>
     public JobPrototype GetPreferredJob(HumanoidCharacterProfile profile)
     {
-        var highPriorityJob = profile.JobPreferences.FirstOrDefault();
+        ProtoId<JobPrototype> highPriorityJob = default;
+        if (profile.JobPreferences.Count == 1)
+        {
+            highPriorityJob = profile.JobPreferences.First();
+        }
+        else
+        {
+            var priorities = _preferencesManager.Preferences?.JobPriorities ?? [];
+            foreach (var priority in new List<JobPriority> { JobPriority.High, JobPriority.Medium, JobPriority.Low })
+            {
+                highPriorityJob = profile.JobPreferences.FirstOrDefault(p => priorities.GetValueOrDefault(p) == priority);
+                if (highPriorityJob.Id != null)
+                    break;
+            }
+        }
+
         // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract (what is resharper smoking?)
         return _prototypeManager.Index<JobPrototype>(highPriorityJob.Id ?? SharedGameTicker.FallbackOverflowJob);
+    }
+
+    public AntagPrototype? GetPreferredAntag(HumanoidCharacterProfile profile)
+    {
+        foreach (var antag in _prototypeManager.EnumeratePrototypes<AntagPrototype>())
+        {
+            if (!profile.AntagPreferences.Contains(antag.ID))
+                continue;
+
+            return antag;
+        }
+
+        return null;
+    }
+
+    public string? GetPreferredLoadoutName(HumanoidCharacterProfile profile, JobPrototype? jobProto = null)
+    {
+        var job = jobProto ?? GetPreferredJob(profile);
+        var role = LoadoutSystem.GetJobPrototype(job.ID);
+        if (!_prototypeManager.HasIndex<RoleLoadoutPrototype>(role))
+            return null;
+
+        var loadout = profile.GetLoadoutOrDefault(role, _playerManager.LocalSession, profile.Species, EntityManager, _prototypeManager);
+        if (_prototypeManager.TryIndex(loadout.Role, out var roleProto) && roleProto.CanCustomizeName)
+            return loadout.EntityName;
+
+        return null;
     }
 
     public void GiveDummyLoadout(EntityUid uid, RoleLoadout? roleLoadout)
@@ -499,6 +545,14 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         if (humanoid != null && jobClothes)
         {
             DebugTools.Assert(job != null);
+
+            if (job.ID == SharedGameTicker.FallbackOverflowJob &&
+                GetPreferredAntag(humanoid) is { PreviewStartingGear: { } previewGear } antag &&
+                _prototypeManager.TryIndex(previewGear, out var preview))
+            {
+                _spawn.EquipStartingGear(dummyEnt, preview);
+                return dummyEnt;
+            }
 
             GiveDummyJobClothes(dummyEnt, humanoid, job);
 
