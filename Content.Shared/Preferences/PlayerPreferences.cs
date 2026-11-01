@@ -10,6 +10,7 @@
 
 using System.Diagnostics.CodeAnalysis; // QB edit: required for TryGetHumanoidInSlot nullability annotation added by MCQ antag/job compatibility patch.
 using System.Linq; // QB edit: required for profile filtering helpers added by MCQ antag/job compatibility patch.
+using Content.Shared.GameTicking;
 using Content.Shared.Roles;
 using Content.Shared.Construction.Prototypes;
 using Robust.Shared.Prototypes;
@@ -85,28 +86,12 @@ namespace Content.Shared.Preferences
         public Dictionary<ProtoId<JobPrototype>, JobPriority> JobPrioritiesFiltered()
         {
             var allCharacterJobs = new HashSet<ProtoId<JobPrototype>>();
-            var anyEnabled = false;
             foreach (var profile in Characters.Values)
             {
-                if (profile is not HumanoidCharacterProfile humanoid)
+                if (profile is not HumanoidCharacterProfile { Enabled: true } humanoid)
                     continue;
 
-                if (!humanoid.Enabled)
-                    continue;
-
-                anyEnabled = true;
                 allCharacterJobs.UnionWith(humanoid.JobPreferences);
-            }
-
-            if (!anyEnabled)
-            {
-                foreach (var profile in Characters.Values)
-                {
-                    if (profile is not HumanoidCharacterProfile humanoid)
-                        continue;
-
-                    allCharacterJobs.UnionWith(humanoid.JobPreferences);
-                }
             }
 
             var filteredPlayerJobs = new Dictionary<ProtoId<JobPrototype>, JobPriority>();
@@ -114,6 +99,7 @@ namespace Content.Shared.Preferences
             {
                 if (!allCharacterJobs.Contains(job))
                     continue;
+
                 filteredPlayerJobs.Add(job, priority);
             }
 

@@ -9,6 +9,7 @@
 //
 // SPDX-License-Identifier: MIT
 #nullable enable
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Content.Client.Lobby;
@@ -19,7 +20,9 @@ using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Preferences;
+using Content.Shared.Roles;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Pair;
 
@@ -52,8 +55,11 @@ public sealed partial class TestPair
                 prefMan.DeleteCharacter(slot);
             }
 
-            prefMan.UpdateCharacter(new HumanoidCharacterProfile { Enabled = true }, 0); // QB edit: this branch does not include AsEnabled() helper from upstream test utilities.
-            prefMan.UpdateJobPriorities(new() { { SharedGameTicker.FallbackOverflowJob, JobPriority.High } });
+            var defaultJobPriorities = new Dictionary<ProtoId<JobPrototype>, JobPriority>
+            {
+                [SharedGameTicker.FallbackOverflowJob] = JobPriority.High,
+            };
+            prefMan.UpdateJobPriorities(defaultJobPriorities);
         });
 
         await ReallyBeIdle();
