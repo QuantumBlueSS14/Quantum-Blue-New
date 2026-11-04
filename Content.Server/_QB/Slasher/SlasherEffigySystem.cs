@@ -21,6 +21,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Coordinates.Helpers;
+using Content.Shared.Construction.Components;
 using Content.Shared.Eye;
 using Content.Shared.Flash.Components;
 using Content.Shared.Maps;
@@ -32,6 +33,7 @@ using Content.Shared.QB.Slasher.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Physics.Events;
@@ -126,6 +128,7 @@ public sealed class SlasherEffigySystem : EntitySystem
         SubscribeLocalEvent<SlasherPlaceEffigyActionComponent, ActionAttemptEvent>(OnActionAttempt);
         SubscribeLocalEvent<SlasherPlaceEffigyActionComponent, SlasherPlaceEffigyEvent>(OnPlaceEffigy);
         SubscribeLocalEvent<SlasherRoleComponent, SlasherPlaceEffigyDoAfterEvent>(OnPlaceEffigyDoAfter);
+        SubscribeLocalEvent<AnchorableComponent, AnchorAttemptEvent>(OnAnchorAttempt);
 
         SubscribeLocalEvent<SlasherEffigyComponent, StartCollideEvent>(OnStartCollide);
         SubscribeLocalEvent<SlasherEffigyComponent, DamageModifyEvent>(OnDamageModify);
@@ -489,6 +492,38 @@ public sealed class SlasherEffigySystem : EntitySystem
         };
 
         _popup.PopupEntity(Loc.GetString(msg), performer, performer, PopupType.MediumCaution);
+    }
+
+    /// <summary>
+    /// Blocks anchoring attempts within a 3x3 centered on the active effigy.
+    /// </summary>
+    private void OnAnchorAttempt(Entity<AnchorableComponent> ent, ref AnchorAttemptEvent args)
+    {
+        if (!_rule.TryGetActiveRule(out var rule)
+            || rule.Comp.ActiveEffigy is not { } effigy
+            || !Exists(effigy)
+            || ent.Owner == effigy)
+        {
+            return;
+        }
+
+        var effigyXform = Transform(effigy);
+        var targetXform = Transform(ent.Owner);
+        if (effigyXform.GridUid == null
+            || effigyXform.GridUid != targetXform.GridUid
+            || !TryComp<MapGridComponent>(effigyXform.GridUid, out var gridComp))
+        {
+            return;
+        }
+
+        var effigyTile = _map.CoordinatesToTile(effigyXform.GridUid.Value, gridComp, effigyXform.Coordinates);
+        var targetTile = _map.CoordinatesToTile(effigyXform.GridUid.Value, gridComp, targetXform.Coordinates);
+
+        if (Math.Abs(effigyTile.X - targetTile.X) > 1 || Math.Abs(effigyTile.Y - targetTile.Y) > 1)
+            return;
+
+        args.Cancel();
+        _popup.PopupEntity(Loc.GetString("slasher-effigy-build-blocked"), args.User, args.User, PopupType.MediumCaution);
     }
 
     /// <summary>

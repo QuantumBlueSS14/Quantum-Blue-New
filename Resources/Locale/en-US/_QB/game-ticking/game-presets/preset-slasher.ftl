@@ -25,6 +25,9 @@ ent-ActionSlasherLocateEffigy = Locate Effigy
     .desc = Manifest a ritual locator in a temporary pocket while your effigy still stands.
 ent-ActionSlasherWeaponRecall = Weapon Recall
     .desc = Recall your signature weapon back to your hand.
+slasher-chainsaw-description = The Slasher's Chainsaw, no fuel needed. Welding fuel is used as lubricant for extra damage.
+slasher-knife-description = A puncturing knife.
+slasher-hatchet-description = A hatchet. It stuns you when it hits you. It is very good at doing that.
 ent-SlasherPlaceEffigyObjective = Place a blood effigy.
     .desc = Establish your ritual anchor by placing your effigy once.
 ent-SlasherPlaceMeathooksObjective = Place 2 meat hooks.
@@ -85,6 +88,7 @@ slasher-place-invalid-too-far = That placement is too far away. Move within {$di
 slasher-place-invalid-no-grid = You must place that on station flooring.
 slasher-place-invalid-space = You can't place that on space or empty tiles.
 slasher-place-invalid-blocked = Something blocks that tile.
+slasher-effigy-build-blocked = Something blocks that tile.
 
 # Effigy placement and insertion
 slasher-action-place-effigy-name = Plant Effigy
@@ -137,11 +141,11 @@ slasher-action-weapon-recall-name = Recall Weapon
 slasher-action-weapon-recall-desc = Mark a held weapon on first use, then recall it to your hand from anywhere on second use.
 
 # Chainsaw
-slasher-chainsaw-verb-start = Start chainsaw
+slasher-chainsaw-verb-start = Start chainsaw (no fuel needed)
 slasher-chainsaw-verb-stop = Stop chainsaw
 slasher-chainsaw-popup-started = The chainsaw roars to life.
 slasher-chainsaw-popup-stopped = The chainsaw winds down.
-slasher-chainsaw-activate-unwielded = You need both hands on the chainsaw before you can start it.
+slasher-chainsaw-activate-unwielded = You need both hands on the chainsaw before you can start it (fuel is not required).
 
 # Death and maze teleport
 slasher-death-mist = Dark mists pour from your wounds as you fall...

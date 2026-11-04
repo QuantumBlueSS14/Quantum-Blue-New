@@ -470,9 +470,10 @@
     requireDeathMazePower: true
     deathMazeMinimumPoweredLights: 1
     deathMazeSampleLineCount: 27
-    deathMazeSampleLineLength: 66
+    deathMazeSampleLineLength: 99
     deathMazePortalPrototype: MidroundAntagTeleporter
-    deathMazeAdditionalPortalCount: 4
+    deathMazeAdditionalPortalCount: 2
+    deathMazePortalSpawnDelay: 120
     criticalStarterKitPrototypes:
     - SlasherPDA
     nukeDiskDropSearchRadius: 4

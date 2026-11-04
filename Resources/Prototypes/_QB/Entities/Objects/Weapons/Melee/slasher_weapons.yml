@@ -6,7 +6,7 @@
   name: slasher's chainsaw
   parent: BaseItem
   id: SlasherChainsaw
-  description: The Slasher's Chainsaw. It's loud.
+  description: slasher-chainsaw-description
   components:
   - type: MultiHandedItem
   - type: Sharp
@@ -93,16 +93,18 @@
   name: puncture knife
   parent: CombatKnife
   id: SlasherKnife
-  description: A puncturing knife.
+  description: slasher-knife-description
   components:
   - type: MeleeWeapon
     damage:
       types:
         Piercing: 15
+    resistanceBypass: true
     angle: 0
     animation: WeaponArcThrust
     wideAnimationRotation: -135
   - type: DamageOtherOnHit
+    ignoreResistances: true
     damage:
       types:
         Piercing: 10
@@ -112,7 +114,7 @@
   name: slasher's hatchet
   parent: BaseItem
   id: SlasherHatchet
-  description: A hatchet. It stuns you when it hits you. It is very good at doing that.
+  description: slasher-hatchet-description
   components:
   - type: Tag
     tags:
@@ -147,4 +149,3 @@
   - type: DisarmMalus
   - type: ThrowingAngle
     angle: 135
-

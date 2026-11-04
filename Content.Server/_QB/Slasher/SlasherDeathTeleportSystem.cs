@@ -104,6 +104,12 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
     private readonly List<EntityUid> _activeDeathMazePortals = new();
 
     /// <summary>
+    /// Slashers that have been observed on the death-maze grid and not yet observed leaving it.
+    /// Used to trigger one-time owned-item reclaim when a Slasher exits the maze.
+    /// </summary>
+    private readonly HashSet<EntityUid> _slashersInDeathMaze = new();
+
+    /// <summary>
     /// Timestamp when return portals should spawn for the current death-maze visit.
     /// </summary>
     private TimeSpan? _portalSpawnTime;
@@ -130,6 +136,8 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        UpdateSlasherDeathMazePresence();
 
         if (_deathMazeGrid == null || !Exists(_deathMazeGrid.Value))
         {
@@ -768,6 +776,53 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
     {
         DeleteActiveDeathMazePortals();
         _portalSpawnTime = null;
+        _slashersInDeathMaze.Clear();
+    }
+
+    /// <summary>
+    /// Tracks Slasher transitions into/out of the death-maze grid and reclaims owned items when they leave.
+    /// </summary>
+    private void UpdateSlasherDeathMazePresence()
+    {
+        if (_deathMazeGrid == null || !Exists(_deathMazeGrid.Value))
+        {
+            _slashersInDeathMaze.Clear();
+            return;
+        }
+
+        var currentlyInMaze = new HashSet<EntityUid>();
+        var departed = new List<EntityUid>();
+
+        var query = EntityQueryEnumerator<SlasherRoleComponent, TransformComponent>();
+        while (query.MoveNext(out var slasherUid, out _, out var xform))
+        {
+            if (xform.GridUid == _deathMazeGrid)
+            {
+                currentlyInMaze.Add(slasherUid);
+                _slashersInDeathMaze.Add(slasherUid);
+                continue;
+            }
+
+            if (_slashersInDeathMaze.Contains(slasherUid))
+                departed.Add(slasherUid);
+        }
+
+        foreach (var slasher in departed)
+        {
+            if (!Exists(slasher))
+            {
+                _slashersInDeathMaze.Remove(slasher);
+                continue;
+            }
+
+            var destination = Transform(slasher).Coordinates;
+            if (_mind.TryGetMind(slasher, out var mindUid, out _))
+                ReclaimOwnedItems(slasher, mindUid, destination);
+
+            _slashersInDeathMaze.Remove(slasher);
+        }
+
+        _slashersInDeathMaze.RemoveWhere(uid => !Exists(uid) || !currentlyInMaze.Contains(uid));
     }
 
     /// <summary>
