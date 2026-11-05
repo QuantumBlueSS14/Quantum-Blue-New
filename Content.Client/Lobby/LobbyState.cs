@@ -17,6 +17,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Content.Client._Impstation.ReadyManifest; // imp
 
+// Funky Rewrite
 namespace Content.Client.Lobby
 {
     public sealed class LobbyState : Robust.Client.State.State
@@ -74,6 +75,7 @@ namespace Content.Client.Lobby
             UpdateLobbyUi();
 
             Lobby.CharacterPreview.CharacterSetupButton.OnPressed += OnSetupPressed;
+            Lobby.CharacterPreview.PrioritiesUpdated += OnPrioritiesUpdated; // QB Add
             Lobby.ReadyButton.OnPressed += OnReadyPressed;
             Lobby.ReadyButton.OnToggled += OnReadyToggled;
             Lobby.ManifestButton.OnPressed += OnManifestPressed; // imp
@@ -102,6 +104,7 @@ namespace Content.Client.Lobby
             _voteManager.ClearPopupContainer();
 
             Lobby!.CharacterPreview.CharacterSetupButton.OnPressed -= OnSetupPressed;
+            Lobby!.CharacterPreview.PrioritiesUpdated -= OnPrioritiesUpdated; // QB Add
             Lobby!.ReadyButton.OnPressed -= OnReadyPressed;
             Lobby!.ReadyButton.OnToggled -= OnReadyToggled;
             Lobby!.ManifestButton.OnPressed -= OnManifestPressed; // imp
@@ -153,6 +156,13 @@ namespace Content.Client.Lobby
         private void OnManifestPressed(BaseButton.ButtonEventArgs args)
         {
             _readyManifest.RequestReadyManifest();
+        }
+
+        //QB add
+        private void OnPrioritiesUpdated()
+        {
+            UpdateReadyAllowed();
+            _userInterfaceManager.GetUIController<LobbyUIController>().ReloadCharacterSetup();
         }
 
         public override void FrameUpdate(FrameEventArgs e)

@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿// Funky add
+using System.Linq;
 using System.Numerics;
 using Content.Client.Lobby.UI.Roles;
 using Content.Client.Players.PlayTimeTracking;
@@ -30,6 +31,8 @@ public sealed partial class JobPriorityEditor : BoxContainer
     public Dictionary<ProtoId<JobPrototype>, JobPriority> SelectedJobPriorities { get; private set; } = new();
 
     public event Action<Dictionary<ProtoId<JobPrototype>, JobPriority>>? Save;
+
+    public event Action? OnPriorityChanged; // QB add
 
     public JobPriorityEditor(
         IClientPreferencesManager preferencesManager,
@@ -200,6 +203,7 @@ public sealed partial class JobPriorityEditor : BoxContainer
                     // ReloadPreview();
 
                     UpdateJobPriorities();
+                    OnPriorityChanged?.Invoke(); // QB add
                     SetDirty();
                 };
 
