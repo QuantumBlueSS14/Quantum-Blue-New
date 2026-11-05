@@ -182,7 +182,7 @@ public sealed partial class AntagSelectionSystem
 
         foreach (var role in roles)
         {
-            var list = new List<ProtoId<AntagPrototype>> { role };
+            var list = new List<ProtoId<AntagPrototype>> { role }; // Funky edit
 
             if (character.AntagPreferences.Contains(role)
                 && !_ban.IsRoleBanned(session, list)
@@ -193,7 +193,7 @@ public sealed partial class AntagSelectionSystem
         return valid;
     }
 
-    /// <summary>
+    /// <summary> Funky add start - this is a long one! Right now it's line 332
     /// Return true if a player has any character that could take any antagonist in antagList.
     /// </summary>
     private bool HasAntagPreference(ICommonSession? session, ICollection<ProtoId<AntagPrototype>> antagList, AntagSelectionTime selectionTime)
@@ -277,6 +277,46 @@ public sealed partial class AntagSelectionSystem
             : HasAntagPreferenceWithJob(session, def.PrefRoles, selectionTime, job.Value);
     }
 
+    // QB add
+    /// <summary>
+    /// Checks if a given humanoid character profile is eligible for any of the provided antag definitions with the specified job.
+    /// </summary>
+    public bool IsProfileEligibleForAntags(
+        HumanoidCharacterProfile profile,
+        List<AntagSelectionDefinition> definitions,
+        ProtoId<JobPrototype> job)
+    {
+        if (!profile.Enabled || !profile.JobPreferences.Contains(job))
+            return false;
+
+        foreach (var def in definitions)
+        {
+            var hasPrimary = def.PrefRoles.Any(profile.AntagPreferences.Contains);
+            var hasFallback = def.FallbackRoles.Any(profile.AntagPreferences.Contains);
+
+            if (!hasPrimary && !hasFallback)
+                return false;
+        }
+
+        return true;
+    }
+
+    /// <summary> QB
+    /// Gets all enabled character profiles that can take every preselected antag
+    /// definition while requesting the specified job.
+    /// </summary>
+    public IEnumerable<HumanoidCharacterProfile> GetEligibleAntagProfiles(
+        ICommonSession session,
+        List<AntagSelectionDefinition> definitions,
+        ProtoId<JobPrototype> job)
+    {
+        var pref = _pref.GetPreferences(session.UserId);
+
+        return pref.Characters.Values
+            .OfType<HumanoidCharacterProfile>()
+            .Where(profile => IsProfileEligibleForAntags(profile, definitions, job));
+    }
+
     /// <summary>
     /// Check if a player's session has any character that can become a fallback antag in <paramref name="def"/>.
     /// </summary>
@@ -289,7 +329,7 @@ public sealed partial class AntagSelectionSystem
             return false;
 
         return HasAntagPreference(session, def.FallbackRoles, selectionTime);
-    }
+    } // Funky add end
 
     /// <summary>
     /// Returns all the antagonists for this rule who are currently alive
@@ -518,7 +558,7 @@ public sealed partial class AntagSelectionSystem
         return result;
     }
 
-    /// <summary>
+    /// <summary> Funky add
     /// Returns a list of AntagSelectionDefinitions that this session has been preselected for
     /// </summary>
     public List<AntagSelectionDefinition> GetPreSelectedAntagDefinitions(ICommonSession session)
@@ -540,7 +580,7 @@ public sealed partial class AntagSelectionSystem
         return result;
     }
 
-    /// <summary>
+    /// <summary> Funky add
     /// Returns a list, each item being a set of AntagPrototype IDs for each Antag definition the session has been
     /// preselected for. These entries can be compared to a HumanoidCharacterProfile's AntagPreferences.
     /// </summary>
