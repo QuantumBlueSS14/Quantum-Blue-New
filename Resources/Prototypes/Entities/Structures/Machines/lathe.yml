@@ -408,6 +408,7 @@
   - type: Machine
     board: SecurityTechFabCircuitboard
   - type: Lathe
+    producingSound: /Audio/Machines/circuitprinter.ogg
     idleState: icon
     runningState: icon
     unlitIdleState: unlit #imp
@@ -462,6 +463,7 @@
     - type: Machine
       board: AmmoTechFabCircuitboard
     - type: Lathe
+      producingSound: /Audio/Machines/circuitprinter.ogg
       idleState: icon
       runningState: icon
       unlitIdleState: unlit #imp
@@ -496,6 +498,7 @@
     - state: panel
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: Lathe
+    producingSound: /Audio/Machines/circuitprinter.ogg
     idleState: icon
     runningState: icon
     unlitIdleState: unlit #imp
