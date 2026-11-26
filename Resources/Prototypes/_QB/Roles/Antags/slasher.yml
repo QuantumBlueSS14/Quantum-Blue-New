@@ -5,7 +5,7 @@
   setPreference: true
   playTimeTracker: AntagSlasher
   objective: roles-antag-slasher-objective
-  guides: [ ]
+  guides: [ Slasher ]
 
 
 - type: entity
