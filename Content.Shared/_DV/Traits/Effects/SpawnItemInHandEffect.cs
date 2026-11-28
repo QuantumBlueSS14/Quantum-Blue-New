@@ -9,6 +9,5 @@ public sealed partial class SpawnItemInHandEffect : BaseTraitEffect
 
     public override void Apply(TraitEffectContext ctx)
     {
-        // TraitSystem handles this effect because picking up items needs server systems.
     }
 }

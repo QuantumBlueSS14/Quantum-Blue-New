@@ -1,0 +1,13 @@
+
+# Dynamic
+- type: latheRecipePack
+  id: Fultons
+  recipes:
+  - Fulton
+  - FultonBeacon
+
+- type: latheRecipePack
+  id: Mail
+  recipes:
+  - MailBagOfHolding
+  - MailCapsule

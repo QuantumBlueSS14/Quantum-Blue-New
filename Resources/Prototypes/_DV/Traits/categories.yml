@@ -1,5 +1,5 @@
 - type: traitCategory
   id: SignatureFonts
   name: trait-category-fonts
-  accentColor: "#FCD34D" # qb edit
+  accentColor: "#FCD34D"
   maxTraitPoints: 1

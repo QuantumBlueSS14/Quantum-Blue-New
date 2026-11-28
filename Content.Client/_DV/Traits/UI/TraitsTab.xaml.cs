@@ -104,7 +104,6 @@ public sealed partial class TraitsTab : BoxContainer
         else
         {
             proposed.Remove(id);
-            // Removing a drawback may leave too few points for another trait.
             proposed = new(TraitSelection.Validate(proposed, _prototype, _maxCount, _maxPoints));
         }
 

@@ -1,15 +1,15 @@
 - type: traitCategory
   id: Disabilities
   name: trait-category-disabilities
-  accentColor: "#FDA4AF" # qb edit
+  accentColor: "#FDA4AF"
 
 - type: traitCategory
   id: SpeechTraits
   name: trait-category-speech
-  accentColor: "#7DD3FC" # qb edit
+  accentColor: "#7DD3FC"
   maxTraitPoints: 2
 
 - type: traitCategory
   id: Quirks
   name: trait-category-quirks
-  accentColor: "#FDBA74" # qb edit
+  accentColor: "#FDBA74"

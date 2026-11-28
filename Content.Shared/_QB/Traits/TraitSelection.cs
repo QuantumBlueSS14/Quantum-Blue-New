@@ -29,7 +29,6 @@ public static class TraitSelection
             if (remaining.SetEquals(valid))
                 return valid;
 
-            // Recheck dependencies and budgets after rejected traits stop contributing.
             remaining = valid.ToHashSet();
         }
     }
@@ -47,8 +46,6 @@ public static class TraitSelection
                 traits.Add(trait);
         }
 
-        // Take point-granting traits first. HashSet iteration order must not decide
-        // whether an otherwise valid selection survives saving or spawning.
         traits.Sort((first, second) =>
         {
             var cost = first.Cost.CompareTo(second.Cost);

@@ -5,9 +5,8 @@ using Content.Shared.Roles;
 using Content.Shared.Traits;
 using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
-using Content.Server.Body.Systems; // imp
+using Content.Shared.Body; // imp
 using Content.Shared.Tag; // imp
-// qb edit
 using System.Linq;
 using Content.Shared._DV.CCVars;
 using Content.Shared._DV.Traits;
@@ -18,7 +17,6 @@ using Content.Shared.Humanoid;
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;
 using Content.Shared.Preferences;
-// qb edit end
 
 namespace Content.Server.Traits;
 
@@ -27,13 +25,10 @@ public sealed class TraitSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly SharedHandsSystem _sharedHandsSystem = default!;
     [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
-    [Dependency] private readonly BodySystem _bodySystem = default!; // imp
     [Dependency] private readonly TagSystem _tagSystem = default!; // imp
-    // qb edit
     [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly IComponentFactory _factory = default!;
     [Dependency] private readonly ILogManager _log = default!;
-    // qb edit end
 
     public override void Initialize()
     {
@@ -42,7 +37,6 @@ public sealed class TraitSystem : EntitySystem
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
     }
 
-    // qb edit
     // When the player is spawned in, add all trait components selected during character creation
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent args)
     {
@@ -59,8 +53,6 @@ public sealed class TraitSystem : EntitySystem
             return;
         }
 
-        // Check conditions before counting points: an ineligible drawback must not
-        // pay for traits that will actually be applied.
         var traits = TraitSelection.Validate(profile.TraitPreferences, _prototypeManager,
             _config.GetCVar(DCCVars.MaxTraitCount), _config.GetCVar(DCCVars.MaxTraitPoints),
             (trait, selected) => CanApply(mob, trait, CreateConditionContext(mob, jobId, session, selected)));
@@ -89,7 +81,6 @@ public sealed class TraitSystem : EntitySystem
             RaiseNetworkEvent(new DisabledTraitsEvent(disabled), session);
     }
 
-    // Randomized traits use the same effects, but intentionally ignore point limits.
     public bool TryApplyTrait(EntityUid mob, TraitPrototype trait, string? jobId, ICommonSession? session,
         IReadOnlySet<ProtoId<TraitPrototype>>? selectedTraits = null)
     {
@@ -122,13 +113,13 @@ public sealed class TraitSystem : EntitySystem
     {
         // Add all components required by the prototype IMP: to the body or specified organ
         // imp start
-        if (trait.Organ != null)
+        if (trait.Organ != null && TryComp<BodyComponent>(mob, out var body))
         {
-            foreach (var organ in _bodySystem.GetBodyOrgans(mob))
+            foreach (var organ in body.Organs?.ContainedEntities ?? [])
             {
-                if (trait.Organ is { } organTag && _tagSystem.HasTag(organ.Id, organTag))
+                if (trait.Organ is { } organTag && _tagSystem.HasTag(organ, organTag))
                 {
-                    EntityManager.AddComponents(organ.Id, trait.Components);
+                    EntityManager.AddComponents(organ, trait.Components);
                 }
             }
         }
@@ -194,5 +185,4 @@ public sealed class TraitSystem : EntitySystem
             }
         }
     }
-    // qb edit end
 }

@@ -7,7 +7,7 @@ namespace Content.Shared._DV.CCVars;
 /// </summary>
 [CVarDefs]
 // ReSharper disable once InconsistentNaming - Shush you
-public sealed partial class DCCVars // qb edit
+public sealed partial class DCCVars
 {
     /// <summary>
     /// Whether the Shipyard is enabled.

@@ -38,7 +38,6 @@ using Direction = Robust.Shared.Maths.Direction;
 using Content.Client._CD.Records.UI;
 using Content.Shared._CD.Records;
 // End CD - Character Records
-// qb edit
 
 namespace Content.Client.Lobby.UI
 {
@@ -177,7 +176,6 @@ namespace Content.Client.Lobby.UI
                 Save?.Invoke();
             };
 
-            // qb edit
             Traits.OnTraitsChanged += traits =>
             {
                 if (Profile == null)
@@ -186,7 +184,6 @@ namespace Content.Client.Lobby.UI
                 Profile = Profile.WithTraitPreferences(traits, _prototypeManager);
                 SetDirty();
             };
-            // qb edit end
 
             #region Left
 
@@ -523,10 +520,8 @@ namespace Content.Client.Lobby.UI
         /// </summary>
         public void RefreshTraits()
         {
-            // qb edit
             TabContainer.SetTabTitle(3, Loc.GetString("humanoid-profile-editor-traits-tab"));
             Traits.SetProfile(Profile, JobOverride?.ID);
-            // qb edit end
         }
 
         /// <summary>
@@ -662,7 +657,7 @@ namespace Content.Client.Lobby.UI
                 return;
 
             PreviewDummy = _controller.LoadProfileEntity(Profile, JobOverride, ShowClothes.Pressed);
-            Traits.SetProfile(Profile, JobOverride?.ID); // qb edit
+            Traits.SetProfile(Profile, JobOverride?.ID);
             SpriteView.SetEntity(PreviewDummy);
             _entManager.System<MetaDataSystem>().SetEntityName(PreviewDummy, Profile.Name);
 

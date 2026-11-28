@@ -23,7 +23,6 @@ public abstract partial class BaseTraitCondition
 
     protected abstract bool EvaluateImplementation(TraitConditionContext ctx);
 
-    // Null means this condition needs information that profile validation does not have.
     public bool? EvaluateSelection(IReadOnlySet<ProtoId<TraitPrototype>> selected)
     {
         var result = EvaluateSelectionImplementation(selected);

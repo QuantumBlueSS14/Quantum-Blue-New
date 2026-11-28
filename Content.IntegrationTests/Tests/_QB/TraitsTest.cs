@@ -1,7 +1,7 @@
 using System.Linq;
 using System.Collections.Generic;
 using Content.Client._DV.Traits.UI;
-using Content.Server.Body.Systems;
+using Content.Shared.Body;
 using Content.Server.Traits;
 using Content.Server._Impstation.TraitRandomizer;
 using Content.Shared.Mind;
@@ -267,8 +267,8 @@ public sealed class TraitsTest
                 traits.ApplyTraits(mob, profile, "MedicalDoctor");
             }
 
-            Assert.That(entities.System<BodySystem>().GetBodyOrgans(mob)
-                .Any(organ => entities.HasComponent<UnborgableComponent>(organ.Id)), Is.True);
+            Assert.That((entities.GetComponent<BodyComponent>(mob).Organs?.ContainedEntities ?? [])
+                .Any(organ => entities.HasComponent<UnborgableComponent>(organ)), Is.True);
             Assert.That(entities.HasComponent<UnborgableComponent>(mob), Is.False);
             Assert.That(entities.System<StatusEffectsSystem>()
                 .TryGetStatusEffect(mob, "StatusEffectHemorrhageTrait", out _), Is.True);

@@ -104,7 +104,6 @@ public sealed partial class TraitEntry : PanelContainer
     private bool? CheckCondition(BaseTraitCondition condition, string? job, string? species,
         IReadOnlySet<ProtoId<TraitPrototype>>? selected)
     {
-        // Unknown server-only conditions stay unknown even inside inverted OR groups.
         bool? result = condition switch
         {
             IsSpeciesCondition value => species == null ? null : CheckSpeciesCondition(value, species),
