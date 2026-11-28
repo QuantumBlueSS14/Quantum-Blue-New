@@ -26,6 +26,7 @@ public sealed partial class TraitCategoryPrototype : IPrototype
     [DataField]
     public int? MaxTraitPoints;
 
+    // qb edit
     [DataField]
     public int? MaxPoints;
 
@@ -42,4 +43,5 @@ public sealed partial class TraitCategoryPrototype : IPrototype
 
     [DataField]
     public bool DefaultExpanded = true;
+    // qb edit end
 }

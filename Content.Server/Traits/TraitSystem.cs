@@ -7,6 +7,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
 using Content.Shared.Body; // imp
 using Content.Shared.Tag; // imp
+// qb edit
 using System.Linq;
 using Content.Shared._DV.CCVars;
 using Content.Shared._DV.Traits;
@@ -17,6 +18,7 @@ using Content.Shared.Humanoid;
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;
 using Content.Shared.Preferences;
+// qb edit end
 
 namespace Content.Server.Traits;
 
@@ -26,9 +28,11 @@ public sealed class TraitSystem : EntitySystem
     [Dependency] private readonly SharedHandsSystem _sharedHandsSystem = default!;
     [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private readonly TagSystem _tagSystem = default!; // imp
+    // qb edit
     [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly IComponentFactory _factory = default!;
     [Dependency] private readonly ILogManager _log = default!;
+    // qb edit end
 
     public override void Initialize()
     {
@@ -37,6 +41,7 @@ public sealed class TraitSystem : EntitySystem
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
     }
 
+    // qb edit
     // When the player is spawned in, add all trait components selected during character creation
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent args)
     {
@@ -185,4 +190,5 @@ public sealed class TraitSystem : EntitySystem
             }
         }
     }
+    // qb edit end
 }

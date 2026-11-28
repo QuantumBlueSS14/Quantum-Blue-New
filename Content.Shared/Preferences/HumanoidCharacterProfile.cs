@@ -7,7 +7,7 @@ using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
 using Content.Shared.Traits;
-using Content.Shared._QB.Traits;
+using Content.Shared._QB.Traits; // qb edit
 using Robust.Shared.Collections;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
@@ -423,6 +423,7 @@ namespace Content.Shared.Preferences
             };
         }
 
+        // qb edit
         public HumanoidCharacterProfile WithTraitPreference(ProtoId<TraitPrototype> traitId, IPrototypeManager protoManager)
         {
             var traits = new HashSet<ProtoId<TraitPrototype>>(_traitPreferences) { traitId };
@@ -440,6 +441,7 @@ namespace Content.Shared.Preferences
                 _traitPreferences = new(TraitSelection.Validate(traits, protoManager)),
             };
         }
+        // qb edit end
 
         public HumanoidCharacterProfile WithoutTraitPreference(ProtoId<TraitPrototype> traitId, IPrototypeManager protoManager)
         {
@@ -666,7 +668,7 @@ namespace Content.Shared.Preferences
         /// </summary>
         public List<ProtoId<TraitPrototype>> GetValidTraits(IEnumerable<ProtoId<TraitPrototype>> traits, IPrototypeManager protoManager)
         {
-            return TraitSelection.Validate(traits, protoManager);
+            return TraitSelection.Validate(traits, protoManager); // qb edit
         }
 
         public ICharacterProfile Validated(ICommonSession session, IDependencyCollection collection)

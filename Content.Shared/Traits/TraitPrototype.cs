@@ -4,8 +4,8 @@ using Robust.Shared.Prototypes;
 using Content.Shared._Impstation.Traits; // Imp - Subcategories
 using Content.Shared.Humanoid.Prototypes; // DeltaV - Trait species hiding
 using Content.Shared.Tag; // imp traits
-using Content.Shared._DV.Traits.Conditions;
-using Content.Shared._DV.Traits.Effects;
+using Content.Shared._DV.Traits.Conditions; // qb edit
+using Content.Shared._DV.Traits.Effects; // qb edit
 
 namespace Content.Shared.Traits;
 
@@ -94,6 +94,7 @@ public sealed partial class TraitPrototype : IPrototype
     [DataField]
     public HashSet<ProtoId<TraitSubcategoryPrototype>> Subcategories = [];
 
+    // qb edit
     [DataField]
     public int Priority;
 
@@ -105,4 +106,5 @@ public sealed partial class TraitPrototype : IPrototype
 
     [DataField]
     public HashSet<ProtoId<TraitPrototype>> Conflicts = new();
+    // qb edit end
 }
