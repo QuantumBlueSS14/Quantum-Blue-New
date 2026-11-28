@@ -32,6 +32,8 @@ public sealed partial class JobPriorityEditor : BoxContainer
 
     public event Action<Dictionary<ProtoId<JobPrototype>, JobPriority>>? Save;
 
+    public event Action? OnPriorityChanged; // QB add
+
     public JobPriorityEditor(
         IClientPreferencesManager preferencesManager,
         IPrototypeManager prototypeManager,
@@ -201,6 +203,7 @@ public sealed partial class JobPriorityEditor : BoxContainer
                     // ReloadPreview();
 
                     UpdateJobPriorities();
+                    OnPriorityChanged?.Invoke(); // QB add
                     SetDirty();
                 };
 
