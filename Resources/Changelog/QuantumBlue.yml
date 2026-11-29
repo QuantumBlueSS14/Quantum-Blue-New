@@ -1,4 +1,162 @@
 Entries:
+  - author: rebe83
+    changes:
+      - type: Add
+        message: Added a vestine-derived chemical that creates angry mosquitoes, Mosquitol.
+      - type: Add
+        message: Added mosquitol to botany vestine mutation pool and chemical anomalies.
+    id: 240
+    time: '2026-11-26T19:59:42.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/329
+  - author: rebe83
+    changes:
+      - type: Add
+        message: Added gulp emote.
+    id: 239
+    time: '2026-11-26T19:56:21.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/337
+  - author: Skunkybutt
+    changes:
+      - type: Tweak
+        message: AI Core now has 60% explosion resistance, it is now Harder to blow up the AI, fun times await
+    id: 238
+    time: '2026-11-26T19:49:51.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/352
+  - author: MattFright
+    changes:
+      - type: Tweak
+        message: 'Archon: Hopefully fixed the power setup in engineering'
+      - type: Tweak
+        message: 'Archon: Fixed a few trash items in maints using the wrong prototypes'
+      - type: Tweak
+        message: 'Archon: Fixed the science silo detecting the anomaly generator as part of "escape pod"'
+      - type: Tweak
+        message: 'Archon: Got rid of an accidentally placed second bong spawner at the bar.'
+      - type: Tweak
+        message: 'Archon: Added a beachdrobe!'
+      - type: Tweak
+        message: 'Archon: Fixed the pipes setup in xenoarch.'
+      - type: Tweak
+        message: 'Atlas: Fixed the disposals unit north of botany not being connected'
+      - type: Tweak
+        message: 'Atlas: Fixed the CMO disposals unit not being connected either'
+      - type: Tweak
+        message: 'Atlas: Fixed a few missing decals'
+      - type: Tweak
+        message: 'Atlas: Added a beachdrobe!'
+      - type: Tweak
+        message: 'Atlas: Fixed supermatter chamber being a vaccuum roundstart'
+      - type: Tweak
+        message: 'Atlas: The roundstart filters setup in atmos is a little more complete now'
+      - type: Tweak
+        message: 'Atlas: The bridge zoos now have turtles!'
+      - type: Tweak
+        message: 'Atlas: Added animals to the evac shuttle zoo'
+      - type: Tweak
+        message: 'Dash: Added a secdrobe to sec'
+      - type: Tweak
+        message: 'Dash: Added reinforced floors underneath all windows'
+      - type: Tweak
+        message: 'Dash: Tidied up medbay a little'
+      - type: Tweak
+        message: 'Dash: Removed an extra lever in salvage that might be able to break things'
+      - type: Tweak
+        message: 'Dash: Added a beachdrobe!'
+      - type: Tweak
+        message: 'Dash: The evac shuttle now actually has screens to display the travel time until centcomm'
+      - type: Tweak
+        message: 'Speck: Fixed the maints safe being wrongly named "gun safe" (even if partially correct)'
+      - type: Tweak
+        message: 'Speck: Fixed a camera being slightly in the way of hydroponic trays'
+      - type: Tweak
+        message: 'Speck: Fixed distro by default being set to 70/30 (it was messing up air alarms)'
+    id: 237
+    time: '2026-11-26T19:48:14.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/353
+  - author: MattFright
+    changes:
+      - type: Fix
+        message: Fixed cryo pod rotations not working. This currently was only a problem on Speck roundstart
+    id: 236
+    time: '2026-11-26T19:47:49.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/354
+  - author: rebe83
+    changes:
+      - type: Add
+        message: Pest spray can now be used to kill pests. It also slightly poisons moth people.
+    id: 235
+    time: '2026-11-25T18:06:40.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/311
+  - author: rebe83
+    changes:
+      - type: Fix
+        message: Diona are once again FTL knockdown immune and move at their normal elderly pace.
+    id: 234
+    time: '2026-11-25T17:57:35.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/331
+  - author: rebe83
+    changes:
+      - type: Tweak
+        message: Cargo telepads are now industrial research
+    id: 233
+    time: '2026-11-25T17:27:47.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/350
+  - author: rebe83
+    changes:
+      - type: Tweak
+        message: Janitor cyborgs now can carry vending machine restocks.
+    id: 232
+    time: '2026-11-25T17:01:59.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/348
+  - author: Skunkybutt
+    changes:
+      - type: Remove
+        message: Removed turtles from the vent critter spawn pool, the great pacific garbage patch claims another victim
+    id: 231
+    time: '2026-11-25T17:00:54.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/347
+  - author: rebe83
+    changes:
+      - type: Tweak
+        message: Floodlights can be printed in the cargo and engineering techfabs.
+    id: 230
+    time: '2026-11-25T16:57:47.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/345
+  - author: Skunkybutt
+    changes:
+      - type: Tweak
+        message: Pies no longer stun or knock down Pie Victims, sorry clowns
+    id: 229
+    time: '2026-11-25T14:50:55.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/343
+  - author: rebe83
+    changes:
+      - type: Tweak
+        message: Engineering cyborgs can now hold batteries. Don't go crazy from power.
+    id: 228
+    time: '2026-11-25T14:48:20.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/341
+  - author: rebe83
+    changes:
+      - type: Remove
+        message: Service lathe circuitboards are no longer printable.
+    id: 227
+    time: '2026-11-25T14:47:14.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/339
+  - author: soup4food
+    changes:
+      - type: Fix
+        message: Little Guys Car can no longer fly freely in space.
+    id: 226
+    time: '2026-11-25T14:38:45.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/335
+  - author: Soup4Food
+    changes:
+      - type: Add
+        message: Added command bedsheets to the uniform printer
+    id: 225
+    time: '2026-11-25T14:37:34.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/334
   - author: MattFright
     changes:
       - type: Add
