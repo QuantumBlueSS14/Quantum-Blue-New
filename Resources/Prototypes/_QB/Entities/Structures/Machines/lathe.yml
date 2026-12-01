@@ -7,6 +7,7 @@
   - type: Sprite
     sprite: Structures/Machines/techfab.rsi
   - type: Lathe
+    producingSound: /Audio/Machines/circuitprinter.ogg  # QB Lathe Noise
     idleState: icon
     runningState: icon
   - type: OreSiloClient
@@ -30,6 +31,7 @@
     - state: panel
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: Lathe
+    producingSound: /Audio/Machines/circuitprinter.ogg  # QB Lathe Noise
     staticPacks:
     - ToolsStatic
     - PartsStatic
