@@ -169,7 +169,7 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
         if (!TryGetActiveRule(out var rule))
             return;
 
-        _portalSpawnTime ??= _timing.CurTime + rule.Comp.DeathMazePortalSpawnDelay;
+        _portalSpawnTime ??= _timing.CurTime + rule.Comp2.DeathMazePortalSpawnDelay;
         if (_timing.CurTime < _portalSpawnTime.Value)
             return;
 
@@ -329,7 +329,7 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
         if (!TryGetActiveRule(out var rule))
             return false;
 
-        return TryTeleportToSpawnShuttle(slasher, rule.Comp.SpawnShuttlePath);
+        return TryTeleportToSpawnShuttle(slasher, rule.Comp1.SpawnShuttlePath);
     }
 
     /// <summary>
@@ -450,7 +450,7 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
 
         var maxDropRadius = 4;
         if (TryGetActiveRule(out var activeRule))
-            maxDropRadius = Math.Max(1, activeRule.Comp.NukeDiskDropSearchRadius);
+            maxDropRadius = Math.Max(1, activeRule.Comp3.NukeDiskDropSearchRadius);
 
         for (var radius = 1; radius <= maxDropRadius; radius++)
         {
@@ -499,7 +499,7 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
             return false;
         }
 
-        if (!TryGetReachableDeathMazeTiles(gridUid, gridComp, rule.Comp, out var reachableTiles, out _, out var centerTile, out var validationFailureReason))
+        if (!TryGetReachableDeathMazeTiles(gridUid, gridComp, rule.Comp2, out var reachableTiles, out _, out var centerTile, out var validationFailureReason))
         {
             var success = TryGetEmergencyFallbackSpawn(gridUid, gridComp, selection, avoid, out destination);
             if (success)
@@ -510,7 +510,7 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
             return success;
         }
 
-        var sampledHallTiles = _mazeGen.GetSampledHallwayFallbackTiles(gridUid, gridComp, reachableTiles, centerTile, rule.Comp, _deathMazeHallwayTiles);
+        var sampledHallTiles = _mazeGen.GetSampledHallwayFallbackTiles(gridUid, gridComp, reachableTiles, centerTile, rule.Comp2, _deathMazeHallwayTiles);
         var candidates = GetDeathMazeMarkerCandidates(gridUid, gridComp, selection, reachableTiles, centerTile, avoid);
 
         if (candidates.Count > 0)
@@ -547,9 +547,9 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
             return selected;
         }
 
-        var separation = Math.Max(0, minimumSeparation ?? rule.Comp.DeathMazeSpawnMinSeparation);
+        var separation = Math.Max(0, minimumSeparation ?? rule.Comp2.DeathMazeSpawnMinSeparation);
 
-        if (!TryGetReachableDeathMazeTiles(gridUid, gridComp, rule.Comp, out var reachableTiles, out _, out var centerTile, out var validationFailureReason))
+        if (!TryGetReachableDeathMazeTiles(gridUid, gridComp, rule.Comp2, out var reachableTiles, out _, out var centerTile, out var validationFailureReason))
         {
             // Mirror single-spawn behavior: if validation fails, still try to provide usable fallback points.
             _sawmill.Warning($"Separated death-maze spawn validation failed ({validationFailureReason}). Using emergency fallback batch. Grid={gridUid}, Count={desiredCount}, Selection={selection}.");
@@ -590,7 +590,7 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
         }
 
         var candidates = GetDeathMazeMarkerCandidates(gridUid, gridComp, selection, reachableTiles, centerTile, avoid);
-        var sampledHallTiles = _mazeGen.GetSampledHallwayFallbackTiles(gridUid, gridComp, reachableTiles, centerTile, rule.Comp, _deathMazeHallwayTiles);
+        var sampledHallTiles = _mazeGen.GetSampledHallwayFallbackTiles(gridUid, gridComp, reachableTiles, centerTile, rule.Comp2, _deathMazeHallwayTiles);
         _random.Shuffle(candidates);
 
         foreach (var candidate in candidates)
@@ -665,13 +665,13 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
 
         if (TryGetDeathMazeOriginCoordinates(out var origin)
             && origin.IsValid(EntityManager)
-            && TrySpawnDeathMazePortal(rule.Comp.DeathMazePortalPrototype, origin, out var originPortal))
+            && TrySpawnDeathMazePortal(rule.Comp2.DeathMazePortalPrototype, origin, out var originPortal))
         {
             portalCoords.Add(origin);
             portalEnts.Add(originPortal);
         }
 
-        var additional = Math.Max(0, rule.Comp.DeathMazeAdditionalPortalCount);
+        var additional = Math.Max(0, rule.Comp2.DeathMazeAdditionalPortalCount);
         if (additional <= 0)
             return new DeathMazePortalSpawnResult(portalCoords, portalEnts);
 
@@ -682,7 +682,7 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
             if (!coord.IsValid(EntityManager))
                 continue;
 
-            if (!TrySpawnDeathMazePortal(rule.Comp.DeathMazePortalPrototype, coord, out var portal))
+            if (!TrySpawnDeathMazePortal(rule.Comp2.DeathMazePortalPrototype, coord, out var portal))
                 continue;
 
             portalCoords.Add(coord);
@@ -722,7 +722,7 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
         if (!TryGetActiveRule(out var rule))
             return;
 
-        _portalSpawnTime ??= _timing.CurTime + rule.Comp.DeathMazePortalSpawnDelay;
+        _portalSpawnTime ??= _timing.CurTime + rule.Comp2.DeathMazePortalSpawnDelay;
     }
 
     /// <summary>
@@ -846,17 +846,17 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
             if (_deathMazeHallwayTiles == null
                 && TryGetDeathMazeCenter(existing, cached, out _, out var centerTile))
             {
-                _deathMazeHallwayTiles = _mazeGen.GenerateHallways(existing, cached, rule.Comp, centerTile);
+                _deathMazeHallwayTiles = _mazeGen.GenerateHallways(existing, cached, rule.Comp2, centerTile);
             }
 
             return true;
         }
 
-        if (!_mazeGen.TryCreateDeathMazeGrid(out var newGridUid, out var newGridComp))
+        if (!_mazeGen.TryCreateDeathMazeGrid(rule.Comp2, out var newGridUid, out var newGridComp))
             return false;
 
         if (TryGetDeathMazeCenter(newGridUid, newGridComp, out _, out var mazeCenter))
-            _deathMazeHallwayTiles = _mazeGen.GenerateHallways(newGridUid, newGridComp, rule.Comp, mazeCenter);
+            _deathMazeHallwayTiles = _mazeGen.GenerateHallways(newGridUid, newGridComp, rule.Comp2, mazeCenter);
         else
             _deathMazeHallwayTiles = null;
 
@@ -1069,7 +1069,7 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
     /// </summary>
     /// <param name="gridUid">The death-maze grid entity.</param>
     /// <param name="gridComp">The death-maze grid component.</param>
-    /// <param name="rule">The active Slasher rule component with validation requirements.</param>
+    /// <param name="config">The active Slasher death-maze configuration component with validation requirements.</param>
     /// <param name="reachableTiles">Output set of tiles reachable from the maze center.</param>
     /// <param name="centerCoords">Output maze center coordinates.</param>
     /// <param name="centerTile">Output maze center tile coordinate.</param>
@@ -1078,7 +1078,7 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
     private bool TryGetReachableDeathMazeTiles(
         EntityUid gridUid,
         MapGridComponent gridComp,
-        SlasherRuleComponent rule,
+        SlasherDeathMazeConfigComponent config,
         out HashSet<Vector2i> reachableTiles,
         out EntityCoordinates centerCoords,
         out Vector2i centerTile,
@@ -1119,13 +1119,13 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
             }
         }
 
-        if (reachableTiles.Count < rule.DeathMazeMinimumReachableTiles)
+        if (reachableTiles.Count < config.DeathMazeMinimumReachableTiles)
         {
-            failureReason = $"only {reachableTiles.Count} reachable tiles found; minimum is {rule.DeathMazeMinimumReachableTiles}";
+            failureReason = $"only {reachableTiles.Count} reachable tiles found; minimum is {config.DeathMazeMinimumReachableTiles}";
             return false;
         }
 
-        if (!ValidateDeathMazeEnvironment(gridUid, reachableTiles, rule, out failureReason))
+        if (!ValidateDeathMazeEnvironment(gridUid, reachableTiles, config, out failureReason))
             return false;
 
         return true;
@@ -1137,14 +1137,14 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
     /// </summary>
     /// <param name="gridUid">The death-maze grid entity.</param>
     /// <param name="reachableTiles">Set of tiles reachable from the maze center.</param>
-    /// <param name="rule">The active Slasher rule component with validation requirements.</param>
+    /// <param name="config">The active Slasher death-maze configuration component with validation requirements.</param>
     /// <param name="failureReason">Diagnostic message if validation fails.</param>
     /// <returns>True if the environment meets all configured validation criteria.</returns>
-    private bool ValidateDeathMazeEnvironment(EntityUid gridUid, HashSet<Vector2i> reachableTiles, SlasherRuleComponent rule, out string failureReason)
+    private bool ValidateDeathMazeEnvironment(EntityUid gridUid, HashSet<Vector2i> reachableTiles, SlasherDeathMazeConfigComponent config, out string failureReason)
     {
         failureReason = string.Empty;
 
-        if (rule.RequireDeathMazeAtmosphere)
+        if (config.RequireDeathMazeAtmosphere)
         {
             var safeTiles = 0;
             Entity<GridAtmosphereComponent?, GasTileOverlayComponent?>? gridAtmos = null;
@@ -1158,14 +1158,14 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
                     safeTiles++;
             }
 
-            if (safeTiles < rule.DeathMazeMinimumSafeAtmosTiles)
+            if (safeTiles < config.DeathMazeMinimumSafeAtmosTiles)
             {
-                failureReason = $"only {safeTiles} atmosphere-safe tiles; minimum is {rule.DeathMazeMinimumSafeAtmosTiles}";
+                failureReason = $"only {safeTiles} atmosphere-safe tiles; minimum is {config.DeathMazeMinimumSafeAtmosTiles}";
                 return false;
             }
         }
 
-        if (rule.RequireDeathMazePower)
+        if (config.RequireDeathMazePower)
         {
             var poweredLights = 0;
             var lightQuery = EntityQueryEnumerator<PoweredLightComponent, TransformComponent>();
@@ -1175,9 +1175,9 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
                     poweredLights++;
             }
 
-            if (poweredLights < rule.DeathMazeMinimumPoweredLights)
+            if (poweredLights < config.DeathMazeMinimumPoweredLights)
             {
-                failureReason = $"only {poweredLights} powered lights found; minimum is {rule.DeathMazeMinimumPoweredLights}";
+                failureReason = $"only {poweredLights} powered lights found; minimum is {config.DeathMazeMinimumPoweredLights}";
                 return false;
             }
         }
@@ -1200,7 +1200,7 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
 
         HashSet<string>? criticalStarterKitPrototypes = null;
         if (TryGetActiveRule(out var activeRule))
-            criticalStarterKitPrototypes = activeRule.Comp.CriticalStarterKitPrototypes;
+            criticalStarterKitPrototypes = activeRule.Comp3.CriticalStarterKitPrototypes;
 
         var suppressedSlots = new HashSet<string>();
         if (TryComp<SlasherCosmeticVariantComponent>(slasher, out var variantComp)
@@ -1423,12 +1423,12 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
     /// </summary>
     /// <param name="rule">The active rule entity when found.</param>
     /// <returns>True when an active Slasher rule is running.</returns>
-    private bool TryGetActiveRule(out Entity<SlasherRuleComponent> rule)
+    private bool TryGetActiveRule(out Entity<SlasherRuleComponent, SlasherDeathMazeConfigComponent, SlasherItemRecoveryConfigComponent> rule)
     {
-        var query = EntityQueryEnumerator<ActiveGameRuleComponent, SlasherRuleComponent>();
-        if (query.MoveNext(out var uid, out _, out var comp))
+        var query = EntityQueryEnumerator<ActiveGameRuleComponent, SlasherRuleComponent, SlasherDeathMazeConfigComponent, SlasherItemRecoveryConfigComponent>();
+        if (query.MoveNext(out var uid, out _, out var ruleComp, out var configComp, out var itemRecoveryConfig))
         {
-            rule = (uid, comp);
+            rule = (uid, ruleComp, configComp, itemRecoveryConfig);
             return true;
         }
 

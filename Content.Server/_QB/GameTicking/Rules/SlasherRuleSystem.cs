@@ -102,7 +102,10 @@ public sealed class SlasherRuleSystem : GameRuleSystem<SlasherRuleComponent>
     /// </summary>
     protected override void Started(EntityUid uid, SlasherRuleComponent comp, GameRuleComponent gameRule, GameRuleStartedEvent args)
     {
-        comp.TargetInsertions = GetScaledTargetInsertions(comp);
+        if (!TryComp<SlasherGoalScalingConfigComponent>(uid, out var goalConfig))
+            throw new InvalidOperationException($"Slasher rule entity {ToPrettyString(uid)} is missing required {nameof(SlasherGoalScalingConfigComponent)}.");
+
+        comp.TargetInsertions = GetScaledTargetInsertions(goalConfig);
         comp.FragmentInsertions = 0;
         comp.EvacTriggered = false;
         comp.EffigyDestroyed = false;
@@ -411,7 +414,7 @@ public sealed class SlasherRuleSystem : GameRuleSystem<SlasherRuleComponent>
     /// <summary>
     /// Scales required effigy insertions by connected player count between configured min/max bounds.
     /// </summary>
-    private int GetScaledTargetInsertions(SlasherRuleComponent comp)
+    private int GetScaledTargetInsertions(SlasherGoalScalingConfigComponent config)
     {
         var players = 0;
         foreach (var session in _player.Sessions)
@@ -422,14 +425,14 @@ public sealed class SlasherRuleSystem : GameRuleSystem<SlasherRuleComponent>
             players++;
         }
 
-        if (comp.MaxPlayersForGoal <= comp.MinPlayersForGoal)
-            return comp.MaxInsertions;
+        if (config.MaxPlayersForGoal <= config.MinPlayersForGoal)
+            return config.MaxInsertions;
 
-        var clampedPlayers = Math.Clamp(players, comp.MinPlayersForGoal, comp.MaxPlayersForGoal);
-        var progress = (float)(clampedPlayers - comp.MinPlayersForGoal) /
-                       (comp.MaxPlayersForGoal - comp.MinPlayersForGoal);
+        var clampedPlayers = Math.Clamp(players, config.MinPlayersForGoal, config.MaxPlayersForGoal);
+        var progress = (float)(clampedPlayers - config.MinPlayersForGoal) /
+                       (config.MaxPlayersForGoal - config.MinPlayersForGoal);
 
-        var scaled = comp.MinInsertions + (comp.MaxInsertions - comp.MinInsertions) * progress;
-        return Math.Clamp((int)MathF.Round(scaled), comp.MinInsertions, comp.MaxInsertions);
+        var scaled = config.MinInsertions + (config.MaxInsertions - config.MinInsertions) * progress;
+        return Math.Clamp((int)MathF.Round(scaled), config.MinInsertions, config.MaxInsertions);
     }
 }

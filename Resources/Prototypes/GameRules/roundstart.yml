@@ -462,7 +462,19 @@
   id: Slasher
   components:
   - type: SlasherRule
-    spawnShuttlePath: /Maps/_QB/Nonstations/SlasherSpawnShuttle.yml
+    spawnShuttlePath: /Maps/Nonstations/slasher.yml
+  - type: SlasherGoalScalingConfig
+    minInsertions: 6
+    maxInsertions: 10
+    minPlayersForGoal: 15
+    maxPlayersForGoal: 40
+  - type: SlasherVictoryConfig
+    victoryLobbyMusicCollection: SlasherVictoryRoundEnd
+  - type: SlasherItemRecoveryConfig
+    criticalStarterKitPrototypes:
+    - SlasherPDA
+    nukeDiskDropSearchRadius: 4
+  - type: SlasherDeathMazeConfig
     deathMazeMinimumReachableTiles: 50
     deathMazeSpawnMinSeparation: 4
     requireDeathMazeAtmosphere: true
@@ -474,10 +486,6 @@
     deathMazePortalPrototype: MidroundAntagTeleporter
     deathMazeAdditionalPortalCount: 2
     deathMazePortalSpawnDelay: 120
-    criticalStarterKitPrototypes:
-    - SlasherPDA
-    nukeDiskDropSearchRadius: 4
-    victoryLobbyMusicCollection: SlasherVictoryRoundEnd
   - type: GameRule
     minPlayers: 0
     maxPlayers: 40
@@ -490,7 +498,7 @@
     - SlasherFeedSoulFragmentsObjective
     - SlasherDoNotKillFlavorObjective
   - type: LoadMapRule
-    mapPath: /Maps/_QB/Nonstations/SlasherSpawnShuttle.yml
+    mapPath: /Maps/Nonstations/slasher.yml
   - type: RuleGrids
   - type: AntagLoadProfileRule
   - type: AntagSelection
