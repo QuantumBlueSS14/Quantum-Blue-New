@@ -165,7 +165,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskBreath
-        - id: EmergencyOxygenTankFilled
+        - id: ExtendedEmergencyOxygenTankFilled # QB - Kodes can breathe a little longer
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
@@ -189,7 +189,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskBreathCommand
-        - id: EmergencyOxygenTankCommandFilled
+        - id: ExtendedEmergencyOxygenTankCommandFilled # QB - Kodes can breathe a little longer
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
@@ -214,7 +214,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskBreath
-        - id: EmergencyFunnyOxygenTankFilled
+        - id: EmergencyFunnyOxygenTankFilled # no extended funny tank ig, kodeclowns found dead in maints
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
@@ -234,7 +234,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskBreath
-        - id: EmergencyOxygenTankFilled
+        - id: ExtendedEmergencyOxygenTankFilled # QB - Kodes can breathe a little longer
         - id: EmergencyMedipen
         - id: Flare
         - id: MobSnail
@@ -253,7 +253,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskGasSyndicate
-        - id: ExtendedEmergencyOxygenTankFilled
+        - id: ExtendedEmergencyOxygenTankFilled # QB - Kodes can breathe a little longer
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
@@ -289,7 +289,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskGasSecurity
-        - id: EmergencyOxygenTankFilled
+        - id: ExtendedEmergencyOxygenTankFilled # QB - Kodes can breathe a little longer
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
@@ -307,7 +307,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskBreathMedical
-        - id: EmergencyOxygenTankFilled
+        - id: ExtendedEmergencyOxygenTankFilled # QB - Kodes can breathe a little longer
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
@@ -324,7 +324,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskBreathMedicalSecurity
-        - id: EmergencyOxygenTankFilled
+        - id: ExtendedEmergencyOxygenTankFilled # QB - Kodes can breathe a little longer
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
@@ -362,7 +362,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskGasHOS
-        - id: EmergencyOxygenTankCommandFilled
+        - id: ExtendedEmergencyOxygenTankCommandFilled # QB - Kodes can breathe a little longer
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
