@@ -39,6 +39,9 @@
     - ElectronicsStatic
     - LightsStatic
     - MaterialsStatic
+    - QBSimpleBeakerJugStatic
+    - QBEngiStatic
+    - Floodlight
     dynamicPacks:
     - AdvancedTools
     - PowerCells
@@ -78,11 +81,13 @@
     - PartsStatic
     - CablesStatic
     - CargoStatic
+    - Floodlight
     dynamicPacks:
     - Equipment
     - Mining
     - Fultons
     - SalvageSecurityWeapons # pka upgrades
+    - Mail
   - type: EmagLatheRecipes
     emagStaticPacks:
     - SyndicateAmmoStatic
@@ -128,9 +133,9 @@
     - ScienceWeapons
     - Chemistry
     - PowerCells
-    - ScienceWeapons
     - Mining # PKA and drill
     - ImpProtoDynamic
+    - Instruments
   - type: EmagLatheRecipes
     emagStaticPacks:
     - SyndicateAmmoStatic
