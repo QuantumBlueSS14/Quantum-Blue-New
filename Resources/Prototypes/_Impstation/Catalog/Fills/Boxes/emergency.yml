@@ -157,7 +157,7 @@
   parent: BoxCardboard
   id: BoxSurvivalKodepiia
   name: survival box
-  description: It's a box with basic internals inside. Something smells funny...
+  description: It's a box with basic internals inside. This one is labelled to contain an extended-capacity tank. Something smells funny... # QB - Description change to match tank size
   suffix: Meat
   components:
   - type: EntityTableContainerFill
@@ -181,7 +181,7 @@
   parent: BoxSurvivalKodepiia
   id: BoxSurvivalCommandKodepiia
   name: command survival box
-  description: It's a box with ornate but otherwise basic internals inside. Something smells funny...
+  description: It's a box with ornate but otherwise basic internals inside. This one is labelled to contain an extended-capacity tank. Something smells funny...  # QB - Description change to match tank size
   suffix: Meat
   components:
   - type: EntityTableContainerFill
@@ -245,7 +245,7 @@
   parent: BoxSurvivalKodepiia
   id: BoxSurvivalSyndicateKodepiia
   name: extended-capacity survival box
-  description: It's a box with basic internals inside. This one is labelled to contain an extended-capacity tank. Something smells funny...
+  description: It's a box with basic internals inside. This one is labelled to contain an extended-capacity tank. Something smells funny...  # QB - Description change to match tank size
   suffix: Syndicate, Meat
   components:
   - type: EntityTableContainerFill
@@ -354,7 +354,7 @@
   parent: BoxSurvivalKodepiia
   id: BoxSurvivalSecurityCommandKodepiia
   name: command survival box
-  description: It's a box with ornate but otherwise basic internals inside. Something smells funny...
+  description: It's a box with ornate but otherwise basic internals inside. This one is labelled to contain an extended-capacity tank. Something smells funny...  # QB - Description change to match tank size
   suffix: Meat
   components:
   - type: EntityTableContainerFill
