@@ -276,9 +276,9 @@
   - UplinkWeaponry
   conditions:
   - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - NukeOpsUplink
+    # blacklist: QB comment out
+    #   tags:
+    #   - NukeOpsUplink
 
 #- type: listing #imp comment out, we have the basilisk
 #  id: UplinkEstoc
