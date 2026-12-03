@@ -730,6 +730,7 @@
           tags:
           - ConstructionMaterial
           - PowerCell # QB let them build with battery
+          - PowerCellSmall # QB let them build with (little) battery
     - hand:
         emptyRepresentative: SpaceHeaterFlatpack
         emptyLabel: borg-slot-flatpacks-empty
