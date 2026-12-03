@@ -169,7 +169,7 @@
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
-        - id: Bloodpack
+        - id: DrinkWaterBottleFull # QB - Bloodpacks kinda suck for kodes
         - id: SpaceMedipen
   - type: Sprite
     sprite: _Impstation/Objects/Storage/boxes.rsi
@@ -193,7 +193,7 @@
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
-        - id: Bloodpack
+        - id: DrinkWaterBottleFull # QB - Bloodpacks kinda suck for kodes
         - id: SpaceMedipen
 
 - type: entity
@@ -218,7 +218,7 @@
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
-        - id: Bloodpack
+        - id: DrinkWaterBottleFull # QB - Bloodpacks kinda suck for kodes
         - id: SpaceMedipen
   - type: Tag
     tags:
@@ -238,7 +238,7 @@
         - id: EmergencyMedipen
         - id: Flare
         - id: MobSnail
-        - id: Bloodpack
+        - id: DrinkWaterBottleFull # QB - Bloodpacks kinda suck for kodes
         - id: SpaceMedipen
 
 - type: entity
@@ -275,7 +275,7 @@
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
-        - id: Bloodpack
+        - id: DrinkWaterBottleFull # QB - Bloodpacks kinda suck for kodes
         - id: SpaceMedipen
 
 - type: entity
@@ -293,7 +293,7 @@
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
-        - id: Bloodpack
+        - id: DrinkWaterBottleFull # QB - Bloodpacks kinda suck for kodes
         - id: SpaceMedipen
 
 - type: entity
@@ -311,7 +311,7 @@
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
-        - id: Bloodpack
+        - id: DrinkWaterBottleFull # QB - Bloodpacks kinda suck for kodes
         - id: SpaceMedipen
 
 - type: entity
@@ -328,7 +328,7 @@
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
-        - id: Bloodpack
+        - id: DrinkWaterBottleFull # QB - Bloodpacks kinda suck for kodes
         - id: SpaceMedipen
 
 - type: entity
@@ -347,7 +347,7 @@
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
-        - id: Bloodpack
+        - id: DrinkWaterBottleFull # QB - Bloodpacks kinda suck for kodes
         - id: SpaceMedipen
 
 - type: entity
@@ -366,7 +366,7 @@
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
-        - id: Bloodpack
+        - id: DrinkWaterBottleFull # QB - Bloodpacks kinda suck for kodes
         - id: SpaceMedipen
 
 # Ungu
