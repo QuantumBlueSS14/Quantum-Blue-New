@@ -31,6 +31,7 @@ public sealed class SlasherChainsawSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<SlasherChainsawComponent, GotEquippedHandEvent>(OnEquippedHand);
+        SubscribeLocalEvent<SlasherChainsawComponent, ItemToggledEvent>(OnToggled);
         SubscribeLocalEvent<SlasherChainsawComponent, GetMeleeAttackRateEvent>(OnGetMeleeAttackRate);
         SubscribeLocalEvent<SlasherChainsawComponent, GetMeleeDamageEvent>(OnGetMeleeDamage);
         SubscribeLocalEvent<SlasherChainsawComponent, GotUnequippedHandEvent>(OnUnequippedHand);
@@ -57,13 +58,21 @@ public sealed class SlasherChainsawSystem : EntitySystem
     }
 
     /// <summary>
-    /// Applies the wielded held-prefix as soon as the chainsaw enters a hand.
+    /// Applies the correct held-prefix as soon as the chainsaw enters a hand.
     /// </summary>
     /// <param name="ent">Chainsaw entity and component data.</param>
     /// <param name="args">Hand-equip event data.</param>
     private void OnEquippedHand(Entity<SlasherChainsawComponent> ent, ref GotEquippedHandEvent args)
     {
-        _item.SetHeldPrefix(ent.Owner, ent.Comp.HeldPrefix);
+        _item.SetHeldPrefix(ent.Owner, GetHeldPrefix(ent));
+    }
+
+    /// <summary>
+    /// Updates the held-prefix whenever the chainsaw engine is toggled.
+    /// </summary>
+    private void OnToggled(Entity<SlasherChainsawComponent> ent, ref ItemToggledEvent args)
+    {
+        _item.SetHeldPrefix(ent.Owner, args.Activated ? ent.Comp.ActiveHeldPrefix : ent.Comp.InactiveHeldPrefix);
     }
 
     /// <summary>
@@ -141,6 +150,13 @@ public sealed class SlasherChainsawSystem : EntitySystem
             return;
 
         _itemToggle.TryDeactivate((uid, toggle), predicted: false, showPopup: false);
+    }
+
+    private string? GetHeldPrefix(Entity<SlasherChainsawComponent> ent)
+    {
+        return TryComp<ItemToggleComponent>(ent, out var toggle) && toggle.Activated
+            ? ent.Comp.ActiveHeldPrefix
+            : ent.Comp.InactiveHeldPrefix;
     }
 
     /// <summary>

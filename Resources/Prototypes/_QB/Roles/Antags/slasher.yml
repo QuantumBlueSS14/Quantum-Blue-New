@@ -22,13 +22,11 @@
   id: SlasherGear
   equipment:
     jumpsuit: ClothingUniformJumpsuitSlasher
-    head: ClothingHeadHatSlasherCorpsoft
     mask: ClothingMaskSlasher
     back: ClothingBackpackChameleonSlasher
     pocket1: SlasherGearContainer
     ears: ClothingHeadsetSlasher
     gloves: ClothingHandsGlovesSlasher
-    outerClothing: ClothingOuterCoatSlasher
     shoes: ClothingShoesBootsSlasher
     id: SlasherPDA
   storage:
@@ -43,7 +41,7 @@
   parent: SlasherGear
   equipment:
     gloves: ClothingHandsGlovesSlasherClown
-    mask: ClothingMaskSlasherClown
+    mask: ClothingMaskSlasherClownVoiceChameleon
     jumpsuit: ClothingUniformJumpsuitSlasherClown
     outerClothing: ClothingOuterCoatSlasherClown
     shoes: ClothingShoesSlasherClown
@@ -64,4 +62,48 @@
     jumpsuit: ClothingUniformJumpsuitSlasherCaptain
     gloves: ClothingHandsGlovesSlasherCaptain
     shoes: ClothingShoesBootsSlasherCaptain
+
+- type: startingGear
+  id: SlasherGearSpaceman
+  parent: SlasherGear
+  equipment:
+    head: ClothingHeadHelmetSlasherSpaceman
+    mask: ClothingMaskSlasherSpaceman
+    jumpsuit: ClothingUniformJumpsuitSlasherSpaceman
+    outerClothing: ClothingOuterSuitSlasherSpaceman
+    gloves: ClothingHandsGlovesSlasherSpaceman
+    shoes: ClothingShoesBootsMagSlasherSpaceman
+    pocket2: QuantumTankSelector
+
+- type: loadout
+  id: LoadoutSlasherVoxTank
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: EffectSpeciesVox
+  storage:
+    back:
+    - NitrogenTankFilled
+
+- type: loadout
+  id: LoadoutSlasherDecapoidTank
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: Aquatic
+  storage:
+    back:
+    - DecapoidVaporTankFilled
+
+- type: loadoutGroup
+  id: GroupSlasherSpeciesTank
+  name: loadout-group-vox-tank
+  hidden: true
+  loadouts:
+  - LoadoutSlasherVoxTank
+  - LoadoutSlasherDecapoidTank
+
+- type: roleLoadout
+  id: RoleSurvivalSlasher
+  groups:
+  - GroupSlasherSpeciesTank
+  - GroupBreathToolDecapoid
 

@@ -5,24 +5,20 @@ using Content.Server.Antag;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
 using Content.Server.RoundEnd;
-using Content.Shared.Dataset;
 using Content.Shared.QB.Slasher.Components;
 using Content.Shared.CombatMode.Pacification;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
-using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
-using Content.Shared.Random.Helpers;
 using Content.Shared.Roles;
 using Robust.Server.GameObjects;
 using Robust.Server.Player;
 using Robust.Shared.Containers;
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Random;
 
 namespace Content.Server.QB.GameTicking.Rules;
 
@@ -33,20 +29,17 @@ namespace Content.Server.QB.GameTicking.Rules;
 public sealed class SlasherRuleSystem : GameRuleSystem<SlasherRuleComponent>
 {
     private static readonly ProtoId<StartingGearPrototype> SlasherGearPrototypeId = "SlasherGear";
-    private static readonly ProtoId<LocalizedDatasetPrototype> SlasherNameDatasetId = "NamesSlasher";
 
     /// >:(
     private static readonly HashSet<string> NonReclaimableStarterKitPrototypes =
     [
         "SlasherGearContainer",
+        "QuantumTankSelector",
     ];
 
-    [Dependency] private readonly SharedMindSystem _mind = default!;
     [Dependency] private readonly SharedEyeSystem _eye = default!;
-    [Dependency] private readonly MetaDataSystem _metaData = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly RoundEndSystem _roundEnd = default!;
     [Dependency] private readonly AntagSelectionSystem _antag = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
@@ -145,71 +138,23 @@ public sealed class SlasherRuleSystem : GameRuleSystem<SlasherRuleComponent>
     }
 
     /// <summary>
-    /// Finalizes selected slasher setup: tags starter-kit ownership, applies a random name, and syncs support systems.
+    /// Finalizes selected slasher setup: tags starter-kit ownership and syncs support systems.
     /// </summary>
     /// <param name="ent">Active slasher rule entity and component.</param>
     /// <param name="args">Selected antag event payload.</param>
     private void OnAfterAntagSelected(Entity<SlasherRuleComponent> ent, ref AfterAntagEntitySelectedEvent args)
     {
-        EntityUid? mindId = null;
-        if (_mind.TryGetMind(args.EntityUid, out var ownerMindId, out _))
-        {
-            mindId = ownerMindId;
-            TagStarterKitOwnership(args.EntityUid, ownerMindId);
-        }
-
-        AssignRandomSlasherName(args.EntityUid, mindId);
+        TagStarterKitOwnership(args.EntityUid);
 
         // Some characters can spawn with pacifist; Slasher must always be able to fight.
         RemComp<PacifiedComponent>(args.EntityUid);
 
-        // Prefer RuleGrids spawn placement. If it failed (e.g. admin force-antag edge cases),
-        // fall back to the legacy direct shuttle teleport so Slashers still start in their area.
-        if (!IsOnSlasherShuttleSpawnGrid(args.EntityUid))
-            _deathTeleport.TryTeleportToSpawnShuttle(args.EntityUid, ent.Comp.SpawnShuttlePath);
+        // Always move each selected slasher to a fresh shuttle instance.
+        // This keeps multi-slasher rounds from sharing a single spawn shuttle grid.
+        _deathTeleport.TryTeleportToSpawnShuttle(args.EntityUid, ent.Comp.SpawnShuttlePath);
 
         _eye.RefreshVisibilityMask(args.EntityUid);
         _effigy.SyncEffigyPinpointers(ent.Comp.ActiveEffigy);
-    }
-
-    /// <summary>
-    /// Returns true when the specified entity is currently on a grid that contains
-    /// at least one Slasher shuttle spawn marker.
-    /// </summary>
-    private bool IsOnSlasherShuttleSpawnGrid(EntityUid uid)
-    {
-        var subjectXform = Transform(uid);
-        if (subjectXform.GridUid is not { } subjectGrid)
-            return false;
-
-        var query = EntityQueryEnumerator<SlasherSpawnShuttleLocationComponent, TransformComponent>();
-        while (query.MoveNext(out _, out _, out var markerXform))
-        {
-            if (markerXform.GridUid == subjectGrid && markerXform.Coordinates.IsValid(EntityManager))
-                return true;
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Assigns a random slasher name to both entity metadata and the player's mind character name.
-    /// </summary>
-    /// <param name="slasher">Slasher entity UID.</param>
-    /// <param name="mindId">Optional owner mind UID when already resolved.</param>
-    private void AssignRandomSlasherName(EntityUid slasher, EntityUid? mindId)
-    {
-        if (!_proto.TryIndex(SlasherNameDatasetId, out var dataset))
-            return;
-
-        var randomName = _random.Pick(dataset);
-        _metaData.SetEntityName(slasher, randomName);
-
-        if (mindId == null || !TryComp<MindComponent>(mindId, out var mind))
-            return;
-
-        mind.CharacterName = randomName;
-        Dirty(mindId.Value, mind);
     }
 
     /// <summary>
@@ -219,9 +164,14 @@ public sealed class SlasherRuleSystem : GameRuleSystem<SlasherRuleComponent>
     /// failed to land in a hand during equip and ended up on the floor untagged.
     /// </summary>
     /// <param name="slasher">Slasher entity UID whose containers are scanned.</param>
-    /// <param name="ownerMind">Owner mind UID to stamp on tagged items.</param>
-    private void TagStarterKitOwnership(EntityUid slasher, EntityUid ownerMind)
+    private void TagStarterKitOwnership(EntityUid slasher)
     {
+        if (!TryComp<MindContainerComponent>(slasher, out var mindContainer)
+            || mindContainer.Mind is not { } ownerMind)
+        {
+            return;
+        }
+
         // Primary scan: items inside the slasher's containers (hands, inventory, backpack, etc.).
         if (_containerQuery.TryGetComponent(slasher, out var rootManager))
         {

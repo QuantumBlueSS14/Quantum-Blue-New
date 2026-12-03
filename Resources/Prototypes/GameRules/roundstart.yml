@@ -509,6 +509,8 @@
       playerRatio: 15
       spawnerPrototype: SpawnPointGhostSlasher
       startingGear: SlasherGear
+      roleLoadout:
+      - RoleSurvivalSlasher
       components:
       - type: FlashWeakness
       - type: Hunger
@@ -546,6 +548,9 @@
         beatInterval: 1.2
         heartbeatSound:
           path: /Audio/_Goobstation/Heretic/heartbeat.ogg
+      - type: RandomMetadata
+        nameSegments:
+        - NamesSlasher
       - type: Prying
         pryPowered: true
         force: true

@@ -159,10 +159,13 @@ slasher-gear-window-title = Slasher's Gear
 slasher-gear-window-description = Pick {$maxCount} cosmetic set from the bag.
 
 slasher-gear-set-clown-name = Clown Set
-slasher-gear-set-clown-description = Includes: bloody white clown gloves, slasher clown mask, jumpsuit, coat, and clown shoes.
+slasher-gear-set-clown-description = Includes: bloody white clown gloves, slasher clown voice mask, jumpsuit, coat, and clown shoes.
 
 slasher-gear-set-griffy-name = Griffy Set
-slasher-gear-set-griffy-description = Includes: griffy head, griffy suit, and griffy PDA.
+slasher-gear-set-griffy-description = Includes: griffy head and griffy suit.
 
 slasher-gear-set-captain-name = Captain Set
 slasher-gear-set-captain-description = Includes: slasher captain cap, Slasher's Captain Carapace, Slasher captain's jumpsuit, bloody captain gloves, and slasher's jump boots.
+
+slasher-gear-set-spaceman-name = Spaceman Set
+slasher-gear-set-spaceman-description = Includes: slasher spaceman helmet, mask, jumpsuit, EVA suit, advanced magboots, gloves, and a quantum air tank.
