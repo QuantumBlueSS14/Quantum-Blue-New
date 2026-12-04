@@ -3,22 +3,22 @@
   name: guide-entry-slasher
   text: "/ServerInfo/Guidebook/Antagonist/Slasher/Slasher.xml"
   children:
-  - SlasherSurvival
   - SlasherGoal
+  - SlasherEntity
   - SlasherEffigy
   - SlasherHooks
   - SlasherEquipment
   - SlasherAbilities
 
 - type: guideEntry
-  id: SlasherSurvival
-  name: guide-entry-slasher-survival
-  text: "/ServerInfo/Guidebook/Antagonist/Slasher/SlasherSurvival.xml"
-
-- type: guideEntry
   id: SlasherGoal
   name: guide-entry-slasher-goal
   text: "/ServerInfo/Guidebook/Antagonist/Slasher/SlasherGoal.xml"
+
+- type: guideEntry
+  id: SlasherEntity
+  name: guide-entry-slasher-entity
+  text: "/ServerInfo/Guidebook/Antagonist/Slasher/SlasherEntity.xml"
 
 - type: guideEntry
   id: SlasherEffigy
@@ -34,7 +34,7 @@
 - type: guideEntry
   id: SlasherEquipment
   name: guide-entry-slasher-equipment
-  text: "/ServerInfo/Guidebook/Antagonist/Slasher/Slasher.xml"
+  text: "/ServerInfo/Guidebook/Antagonist/Slasher/SlasherEquipment.xml"
   children:
   - SlasherWeapons
   - SlasherOutfits
@@ -53,7 +53,7 @@
 - type: guideEntry
   id: SlasherAbilities
   name: guide-entry-slasher-abilities
-  text: "/ServerInfo/Guidebook/Antagonist/Slasher/Slasher.xml"
+  text: "/ServerInfo/Guidebook/Antagonist/Slasher/SlasherAbilities.xml"
   children:
   - SlasherActions
   - SlasherInherent

@@ -14,17 +14,44 @@
   - Be scary with it.
   - Repeat!
 
-  ## Main Contents
-  - [textlink="Death is Not The End" link="SlasherGoal"]
-    - [textlink="Effigy" link="SlasherEffigy"]
-    - [textlink="Hooks" link="SlasherHooks"]
-    - [textlink="Entity" link="SlasherEntity"]
-  - Slasher's Tools
-    - [textlink="Weapons" link="SlasherWeapons"]
-    - [textlink="Outfits" link="SlasherOutfits"]
-    - Abilities
-      - [textlink="Actions" link="SlasherActions"]
-      - [textlink="Inherent Abilities" link="SlasherInherent"]
+  ## Main Content
+  <Table Columns="3">
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="5">
+        [bold]Core Goal[/bold]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="5">
+        [bold]Tools[/bold]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="5">
+        [bold]Abilities[/bold]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="5">
+        <Box HorizontalAlignment="Left">- [textlink="Death is Not The End" link="SlasherGoal"]</Box>
+        <Box HorizontalAlignment="Left">- [textlink="Effigy" link="SlasherEffigy"]</Box>
+        <Box HorizontalAlignment="Left">- [textlink="Hooks" link="SlasherHooks"]</Box>
+        <Box HorizontalAlignment="Left">- [textlink="Entity" link="SlasherEntity"]</Box>
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="5">
+        <Box HorizontalAlignment="Left">- [textlink="Weapons" link="SlasherWeapons"]</Box>
+        <Box HorizontalAlignment="Left">- [textlink="Outfits" link="SlasherOutfits"]</Box>
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="5">
+        <Box HorizontalAlignment="Left">- [textlink="Actions" link="SlasherActions"]</Box>
+        <Box HorizontalAlignment="Left">- [textlink="Inherent Abilities" link="SlasherInherent"]</Box>
+      </Box>
+    </ColorBox>
+  </Table>
   
   ## Quick Tips
   - Breaking lights is very good for your stealth and heal abilities- and it makes it harder to find you.

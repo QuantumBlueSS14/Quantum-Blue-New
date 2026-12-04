@@ -1,45 +1,75 @@
 <Document>
-  # Slasher
-  You've stumbled free from the Maze, weapons in hand, and now you know what you must do.
+# Actions
 
-  ## Table of Contents
-  - [textlink="Survival" link="SlasherSurvival"]
-  - [textlink="Achieving the goal" link="SlasherGoal"]
-    - [textlink="Effigy" link="SlasherEffigy"]
-      - Pulses
-      - Visibility
-      - Progession
-        - Code White and Always Vulnerable
-      - Interaction (Science/Crewside)
-    - [textlink="Hooks" link="SlasherHooks"]
-      - Limited Placement
-      - Placement Rules
-      - Indestructible
-      - Soul Fragments
-    - Entity (The thing that kills everything in the maze)
-  - Equipment
-    - [textlink="Weapons" link="SlasherWeapons"]
-    - [textlink="Outfits" link="SlasherOutfits"]
-    - Abilities
-      - [textlink="Actions" link="SlasherActions"]
-      - [textlink="Inherent Abilities" link="SlasherInherent"]
-  
-  ## Quick Tips
-  - Breaking lights is very good for your stealth and heal abilities- and it makes it harder to find you.
-  - Don't drop the soul fragments! They will disappear.
-  - You can consume a soul fragment after your effigy is destroyed to place down a new one.
-  - Topicals like gause can be very helpful!
-  - Remember to be SPOOKY, it's more fun for everyone if you live up to the slasher movie roots.
+Slashers are granted several different bar actions that they can perform. One of these actions is tied to their equipment.
 
-  ## Quick Reference
-  This will serve as a quick "what do I do?" guide for playing as the Slasher.
-  - Select an outfit using the Slasher gear bundle.
-  - Exit through the purple portal, it'll take you to the station.
-  - Choose a spot to place your effigy. You won't be able to move it later.
-  - Choose two spots futher to place your hooks. You also won't be able to move these.
-  - Hunt down and crit crew members to place on your hooks. Avoid killing them!
-  - Harvest the soul fragment from the hooked crew member with empty hands.
-  - Do not drop the soul fragments, take them to your effigy.
-  - Be scary with it.
-  - Repeat!
+## Vanish
+Become invisible. Activating this ability causes you to bleed. Entering harm mode will cause you to become visible again, as will flashes.
+
+## Rend
+On a cooldown, you are able to destroy one wall, window, or door.
+
+## Plant Effigy
+Place your shared blood effigy at a target location. These are detailed more on the [textlink="Effigy" link="SlasherEffigy"] page.
+
+## Plant Meathook
+Place a meathook at a target location. These are detailed more on the [textlink="Hooks" link="SlasherHooks"] page.
+
+## Dark Step
+Teleport to targeted location if targeted location is dark enough. A marker will spawn.
+
+## Dark Heal
+Heal yourself. This ability requires you to be in a sufficiently dark area.
+
+## Weapon Recall
+Recall your signature weapon back to your hand. It is recommended that you bind it to the hatchet, as it deal heavy stamina damage on hit when thrown.
+
+## Thermal Vision
+See heat signatures through walls and obstacles. This is tied to the Slasher's gas mask.
+
+## Navigation
+<Table Columns="1">
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="5">
+      [textlink="Home" link="Slasher"]
+      </Box>
+    </ColorBox>
+  </Table>
+  <Table Columns="3">
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="5">
+        [bold]Core[/bold]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="5">
+        [bold]Tools[/bold]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="5">
+        [bold]Abilities[/bold]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="5">
+        <Box HorizontalAlignment="Left">- [textlink="Death is Not The End" link="SlasherGoal"]</Box>
+        <Box HorizontalAlignment="Left">- [textlink="Effigy" link="SlasherEffigy"]</Box>
+        <Box HorizontalAlignment="Left">- [textlink="Hooks" link="SlasherHooks"]</Box>
+        <Box HorizontalAlignment="Left">- [textlink="Entity" link="SlasherEntity"]</Box>
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="5">
+        <Box HorizontalAlignment="Left">- [textlink="Weapons" link="SlasherWeapons"]</Box>
+        <Box HorizontalAlignment="Left">- [textlink="Outfits" link="SlasherOutfits"]</Box>
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="5">
+        <Box HorizontalAlignment="Left">- [textlink="Actions" link="SlasherActions"]</Box>
+        <Box HorizontalAlignment="Left">- [textlink="Inherent Abilities" link="SlasherInherent"]</Box>
+      </Box>
+    </ColorBox>
+  </Table>
 </Document>
