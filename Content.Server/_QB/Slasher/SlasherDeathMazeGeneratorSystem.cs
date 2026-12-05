@@ -1,19 +1,16 @@
-using Content.Server.QB.GameTicking.Rules.Components;
 using Content.Server.QB.Slasher.Components;
 using Content.Shared.QB.Slasher.Components;
 using Content.Shared.Atmos;
-using Content.Shared.Atmos.Components;
 using Content.Shared.Gravity;
-using Content.Shared.Light.Components;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Content.Shared.Parallax;
 
 namespace Content.Server.QB.Slasher;
 
@@ -34,11 +31,6 @@ public enum DeathMazeSpawnSelection : byte
 /// </summary>
 public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
 {
-    private const int DeathMazeCanvasHalfSize = 160;
-    private const int DeathMazeMaxRoomSize = 5;
-    private const int DeathMazeMinRoomSize = 3;
-    private const string DeathMazeRoomFillMarkerPrototype = "SlasherDeathMazeRoomFillMarker";
-
     [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly IMapManager _mapManager = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
@@ -66,20 +58,20 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
     /// Creates a fresh death-maze map and grid and returns them.
     /// Configures the map environment and seeds the tile canvas before returning.
     /// </summary>
-    public bool TryCreateDeathMazeGrid(out EntityUid gridUid, out MapGridComponent gridComp)
+    public bool TryCreateDeathMazeGrid(SlasherDeathMazeConfigComponent config, out EntityUid gridUid, out MapGridComponent gridComp)
     {
         gridUid = default;
         gridComp = default!;
 
         _map.CreateMap(out var mapId);
         var mapUid = _map.GetMapOrInvalid(mapId);
-        ConfigureMapEnvironment(mapUid);
+        ConfigureMapEnvironment(mapUid, config);
 
         var newGridEnt = _mapManager.CreateGridEntity(mapId);
         gridUid = newGridEnt.Owner;
         gridComp = newGridEnt.Comp;
 
-        CreateCanvas(gridUid, gridComp);
+        CreateCanvas(gridUid, gridComp, config);
         return true;
     }
 
@@ -90,40 +82,40 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
     public HashSet<Vector2i> GenerateHallways(
         EntityUid gridUid,
         MapGridComponent gridComp,
-        SlasherRuleComponent rule,
+        SlasherDeathMazeConfigComponent config,
         Vector2i centerTile)
     {
         var carved = new HashSet<Vector2i>();
         var hallwayTiles = new HashSet<Vector2i>();
         var rooms = new List<MazeRoomFootprint>();
-        var lineCount = Math.Max(0, rule.DeathMazeSampleLineCount);
-        var lineLength = Math.Max(1, rule.DeathMazeSampleLineLength);
+        var lineCount = Math.Max(0, config.DeathMazeSampleLineCount);
+        var lineLength = Math.Max(1, config.DeathMazeSampleLineLength);
         var roomFloorDef = (ContentTileDefinition)_tileDefs["FloorSteel"];
         var hallwayFloorDef = (ContentTileDefinition)_tileDefs["Plating"];
-        var perimeterHalfSize = GetPerimeterHalfSize(lineLength);
+        var perimeterHalfSize = GetPerimeterHalfSize(lineLength, config.CanvasHalfSize);
 
-        var startRoom = CreateCenteredRoom(centerTile, PickRoomSize(), PickRoomSize());
+        var startRoom = CreateCenteredRoom(centerTile, PickRoomSize(config.MaxRoomSize), PickRoomSize(config.MaxRoomSize));
         if (!IsRoomInsidePerimeterBounds(startRoom, perimeterHalfSize))
-            startRoom = CreateCenteredRoom(centerTile, DeathMazeMinRoomSize, DeathMazeMinRoomSize);
+            startRoom = CreateCenteredRoom(centerTile, config.MinRoomSize, config.MinRoomSize);
 
         CarveRoom(carved, startRoom);
         rooms.Add(startRoom);
 
         if (lineCount > 0)
         {
-            var desiredRooms = Math.Max(12, lineCount);
-            var minCorridorLength = Math.Max(6, lineLength / 8);
-            var maxCorridorLength = Math.Max(minCorridorLength + 4, lineLength / 4);
+            var desiredRooms = Math.Max(12, config.DeathMazeSampleLineCount);
+            var minCorridorLength = Math.Max(6, config.DeathMazeSampleLineLength / 8);
+            var maxCorridorLength = Math.Max(minCorridorLength + 4, config.DeathMazeSampleLineLength / 4);
             var attempts = desiredRooms * 12;
 
             for (var i = 0; i < attempts && rooms.Count < desiredRooms; i++)
             {
-                TryAddRoom(carved, hallwayTiles, rooms, perimeterHalfSize, minCorridorLength, maxCorridorLength);
+                TryAddRoom(carved, hallwayTiles, rooms, perimeterHalfSize, minCorridorLength, maxCorridorLength, config);
             }
         }
 
-        FinalizeGeometry(gridUid, gridComp, carved, hallwayTiles, roomFloorDef, hallwayFloorDef);
-        SpawnRoomFillMarkers(gridUid, gridComp, rooms);
+        FinalizeGeometry(gridUid, gridComp, carved, hallwayTiles, roomFloorDef, hallwayFloorDef, config.CanvasHalfSize);
+        SpawnRoomFillMarkers(gridUid, gridComp, rooms, config);
         EnsureAccessibleOrigin(gridUid, gridComp, roomFloorDef);
 
         // Rebuild atmosphere so carved tiles get breathable air
@@ -141,7 +133,7 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
     /// <param name="gridComp">The death-maze grid component.</param>
     /// <param name="reachableTiles">Set of tiles reachable from the maze center.</param>
     /// <param name="centerTile">The maze center tile coordinate.</param>
-    /// <param name="rule">The active Slasher rule component for sampling configuration.</param>
+    /// <param name="config">The active Slasher death-maze configuration component for sampling configuration.</param>
     /// <param name="cachedHallwayTiles">Optional cached hallway tiles from a previous generation.</param>
     /// <returns>Set of sampled hallway tiles suitable for spawn placement.</returns>
     public HashSet<Vector2i> GetSampledHallwayFallbackTiles(
@@ -149,7 +141,7 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
         MapGridComponent gridComp,
         HashSet<Vector2i> reachableTiles,
         Vector2i centerTile,
-        SlasherRuleComponent rule,
+        SlasherDeathMazeConfigComponent config,
         HashSet<Vector2i>? cachedHallwayTiles)
     {
         if (cachedHallwayTiles != null && cachedHallwayTiles.Count > 0)
@@ -164,7 +156,7 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
             return cachedReachable;
         }
 
-        return BuildSampledHallwayFallbackTiles(gridUid, gridComp, reachableTiles, centerTile, rule);
+        return BuildSampledHallwayFallbackTiles(gridUid, gridComp, reachableTiles, centerTile, config);
     }
 
     /// <summary>
@@ -240,8 +232,13 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
     /// Sets inherent gravity and establishes breathable air mixture.
     /// </summary>
     /// <param name="mapUid">The map entity to configure.</param>
-    private void ConfigureMapEnvironment(EntityUid mapUid)
+    private void ConfigureMapEnvironment(EntityUid mapUid, SlasherDeathMazeConfigComponent config)
     {
+
+        EnsureComp<ParallaxComponent>(mapUid);
+        var parallax = EnsureComp<ParallaxComponent>(mapUid);
+        parallax.Parallax = config.Parallax;
+
         var gravity = EnsureComp<GravityComponent>(mapUid);
         gravity.Enabled = true;
         gravity.Inherent = true;
@@ -260,12 +257,12 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
     /// </summary>
     /// <param name="gridUid">The grid entity to seed.</param>
     /// <param name="gridComp">The grid component.</param>
-    private void CreateCanvas(EntityUid gridUid, MapGridComponent gridComp)
+    private void CreateCanvas(EntityUid gridUid, MapGridComponent gridComp, SlasherDeathMazeConfigComponent config)
     {
-        var tiles = new List<(Vector2i, Tile)>((DeathMazeCanvasHalfSize * 2 + 1) * (DeathMazeCanvasHalfSize * 2 + 1));
-        for (var x = -DeathMazeCanvasHalfSize; x <= DeathMazeCanvasHalfSize; x++)
+        var tiles = new List<(Vector2i, Tile)>((config.CanvasHalfSize * 2 + 1) * (config.CanvasHalfSize * 2 + 1));
+        for (var x = -config.CanvasHalfSize; x <= config.CanvasHalfSize; x++)
         {
-            for (var y = -DeathMazeCanvasHalfSize; y <= DeathMazeCanvasHalfSize; y++)
+            for (var y = -config.CanvasHalfSize; y <= config.CanvasHalfSize; y++)
             {
                 tiles.Add((new Vector2i(x, y), Tile.Empty));
             }
@@ -295,7 +292,8 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
         HashSet<Vector2i> carved,
         HashSet<Vector2i> hallwayTiles,
         ContentTileDefinition roomFloorDef,
-        ContentTileDefinition hallwayFloorDef)
+        ContentTileDefinition hallwayFloorDef,
+        int canvasHalfSize)
     {
         var floorTiles = new List<(Vector2i, Tile)>(carved.Count);
         foreach (var floorTile in carved)
@@ -305,7 +303,7 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
         }
 
         _map.SetTiles(gridUid, gridComp, floorTiles);
-        ApplyWallRules(gridUid, gridComp, carved, roomFloorDef);
+        ApplyWallRules(gridUid, gridComp, carved, roomFloorDef, canvasHalfSize);
     }
 
     /// <summary>
@@ -319,9 +317,10 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
         EntityUid gridUid,
         MapGridComponent gridComp,
         HashSet<Vector2i> carved,
-        ContentTileDefinition floorDef)
+        ContentTileDefinition floorDef,
+        int canvasHalfSize)
     {
-        var walls = BuildWallShell(carved);
+        var walls = BuildWallShell(carved, canvasHalfSize);
         foreach (var wallTile in walls)
             EnsureWallAtTile(gridUid, gridComp, wallTile, floorDef);
     }
@@ -331,7 +330,7 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
     /// </summary>
     /// <param name="carved">Set of carved (floor) tiles.</param>
     /// <returns>Set of tile positions where walls should be placed.</returns>
-    private HashSet<Vector2i> BuildWallShell(HashSet<Vector2i> carved)
+    private static HashSet<Vector2i> BuildWallShell(HashSet<Vector2i> carved, int canvasHalfSize)
     {
         var walls = new HashSet<Vector2i>();
         foreach (var floorTile in carved)
@@ -344,7 +343,7 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
                         continue;
 
                     var candidate = floorTile + new Vector2i(x, y);
-                    if (!carved.Contains(candidate) && IsInsideMazeBounds(candidate))
+                    if (!carved.Contains(candidate) && IsInsideMazeBounds(candidate, canvasHalfSize))
                         walls.Add(candidate);
                 }
             }
@@ -452,7 +451,8 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
         List<MazeRoomFootprint> rooms,
         int perimeterHalfSize,
         int minCorridorLength,
-        int maxCorridorLength)
+        int maxCorridorLength,
+        SlasherDeathMazeConfigComponent config)
     {
         if (rooms.Count == 0)
             return false;
@@ -479,7 +479,7 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
         }
 
         var doorway = corridorEnd + finalDirection;
-        if (!TryCreateRoomFromDoorway(doorway, finalDirection, PickRoomSize(), PickRoomSize(), out var room))
+        if (!TryCreateRoomFromDoorway(doorway, finalDirection, PickRoomSize(config.MaxRoomSize), PickRoomSize(config.MaxRoomSize), config.MinRoomSize, out var room))
             return false;
 
         if (!IsRoomInsidePerimeterBounds(room, perimeterHalfSize) || !IsRoomPlacementClear(room, rooms, carved))
@@ -555,16 +555,16 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
     /// <param name="gridUid">The death-maze grid entity.</param>
     /// <param name="gridComp">The death-maze grid component.</param>
     /// <param name="rooms">List of rooms to process for marker spawning.</param>
-    private void SpawnRoomFillMarkers(EntityUid gridUid, MapGridComponent gridComp, List<MazeRoomFootprint> rooms)
+    private void SpawnRoomFillMarkers(EntityUid gridUid, MapGridComponent gridComp, List<MazeRoomFootprint> rooms, SlasherDeathMazeConfigComponent config)
     {
         foreach (var room in rooms)
         {
-            if (room.Width != DeathMazeMaxRoomSize || room.Height != DeathMazeMaxRoomSize)
+            if (room.Width != config.MaxRoomSize || room.Height != config.MaxRoomSize)
                 continue;
 
             var coords = _map.GridTileToLocal(gridUid, gridComp, room.Center);
             if (coords.IsValid(EntityManager))
-                Spawn(DeathMazeRoomFillMarkerPrototype, coords);
+                Spawn(config.RoomFillMarkerPrototype, coords);
         }
     }
 
@@ -576,18 +576,18 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
     /// <param name="gridComp">The death-maze grid component.</param>
     /// <param name="reachableTiles">Set of tiles reachable from the maze center.</param>
     /// <param name="centerTile">The maze center tile coordinate.</param>
-    /// <param name="rule">The active Slasher rule component for sampling configuration.</param>
+    /// <param name="config">The active Slasher death-maze configuration component for sampling configuration.</param>
     /// <returns>Set of hallway tiles identified via line casting.</returns>
     private HashSet<Vector2i> BuildSampledHallwayFallbackTiles(
         EntityUid gridUid,
         MapGridComponent gridComp,
         HashSet<Vector2i> reachableTiles,
         Vector2i centerTile,
-        SlasherRuleComponent rule)
+        SlasherDeathMazeConfigComponent config)
     {
         var result = new HashSet<Vector2i>();
-        var lineCount = Math.Max(0, rule.DeathMazeSampleLineCount);
-        var lineLength = Math.Max(1, rule.DeathMazeSampleLineLength);
+        var lineCount = Math.Max(0, config.DeathMazeSampleLineCount);
+        var lineLength = Math.Max(1, config.DeathMazeSampleLineLength);
 
         if (lineCount == 0 || reachableTiles.Count == 0)
             return result;
@@ -651,15 +651,15 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
     /// Picks a random room size within configured bounds.
     /// </summary>
     /// <returns>A random valid room size for maze generation.</returns>
-    private int PickRoomSize() => DeathMazeMaxRoomSize;
+    private static int PickRoomSize(int maxRoomSize) => maxRoomSize;
 
     /// <summary>
     /// Calculates the perimeter half-size for room placement bounds.
     /// </summary>
     /// <param name="lineLength">The configured line length for sampling.</param>
     /// <returns>The half-size perimeter bound for room placement validation.</returns>
-    private int GetPerimeterHalfSize(int lineLength)
-        => Math.Clamp((lineLength * 3) / 4, 20, DeathMazeCanvasHalfSize - 8);
+    private static int GetPerimeterHalfSize(int lineLength, int canvasHalfSize)
+        => Math.Clamp((lineLength * 3) / 4, 20, canvasHalfSize - 8);
 
     /// <summary>
     /// Creates a rectangular room footprint centered at the given point with specified dimensions.
@@ -703,10 +703,10 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
     /// <param name="height">The desired room height.</param>
     /// <param name="room">The created room footprint when successful.</param>
     /// <returns>True if the room was successfully created.</returns>
-    private bool TryCreateRoomFromDoorway(Vector2i doorway, Vector2i incomingDirection, int width, int height, out MazeRoomFootprint room)
+    private bool TryCreateRoomFromDoorway(Vector2i doorway, Vector2i incomingDirection, int width, int height, int minRoomSize, out MazeRoomFootprint room)
     {
         room = default;
-        if (width < DeathMazeMinRoomSize || height < DeathMazeMinRoomSize)
+        if (width < minRoomSize || height < minRoomSize)
             return false;
 
         if (incomingDirection.X > 0)
@@ -824,9 +824,9 @@ public sealed class SlasherDeathMazeGeneratorSystem : EntitySystem
     /// <param name="tile">The tile to test.</param>
     /// <param name="padding">Optional distance to pad from the canvas edge.</param>
     /// <returns>True if the tile is within the maze canvas bounds.</returns>
-    private static bool IsInsideMazeBounds(Vector2i tile, int padding = 0)
+    private static bool IsInsideMazeBounds(Vector2i tile, int canvasHalfSize, int padding = 0)
     {
-        var max = DeathMazeCanvasHalfSize - padding;
+        var max = canvasHalfSize - padding;
         return Math.Abs(tile.X) <= max && Math.Abs(tile.Y) <= max;
     }
 

@@ -1,3 +1,14 @@
+guide-entry-slasher-goal = Death Is Not the End
+guide-entry-slasher-effigy = Effigy
+guide-entry-slasher-hooks = Hooks
+guide-entry-slasher-equipment = Slasher's Tools
+guide-entry-slasher-weapons = Weapons
+guide-entry-slasher-outfits = Outfits
+guide-entry-slasher-abilities = Abilities
+guide-entry-slasher-actions = Actions
+guide-entry-slasher-inherent = Inherent Abilities
+guide-entry-slasher-entity = Entity
+
 guide-entry-quantumblue-rules = Server Rules
 
 guide-entry-quantumblue-rule-a1 = A1. No ERP

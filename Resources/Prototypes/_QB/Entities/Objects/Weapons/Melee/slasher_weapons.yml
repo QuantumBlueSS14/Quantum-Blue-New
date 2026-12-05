@@ -6,7 +6,7 @@
   name: slasher's chainsaw
   parent: BaseItem
   id: SlasherChainsaw
-  description: The Slasher's Chainsaw. It's loud.
+  description: The Slasher's Chainsaw, no fuel needed. Welding fuel is used as lubricant for extra damage.
   components:
   - type: MultiHandedItem
   - type: Sharp
@@ -47,8 +47,10 @@
         Blunt: 2
         Structural: 16
   - type: Sprite
-    sprite: Objects/Weapons/Melee/chainsaw.rsi
-    state: icon
+    sprite: _QB/Slasher/Objects/Weapons/Melee/chainsaw.rsi
+    layers:
+    - state: icon
+      map: [ "enum.ToggleableVisuals.Layer" ]
   - type: MeleeWeapon
     autoAttack: true
     angle: 0
@@ -63,7 +65,14 @@
       collection: MetalThud
   - type: Item
     size: Huge
-    sprite: Objects/Weapons/Melee/chainsaw.rsi
+    sprite: _QB/Slasher/Objects/Weapons/Melee/chainsaw.rsi
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ToggleableVisuals.Enabled:
+        enum.ToggleableVisuals.Layer:
+          True: { state: active }
+          False: { state: icon }
   - type: RefillableSolution
     solution: Welder
   - type: SolutionItemStatus
@@ -86,6 +95,8 @@
     activeAttackRate: 4
     fueledDamageMultiplier: 1.5
     fuelConsumptionPerSecond: 10
+    inactiveHeldPrefix:
+    activeHeldPrefix: active
   - type: SlasherItemOwnership
 
 # Knife for when you can't 2 hand. A gift for Allu. Also flavor for quieter Slashers
@@ -95,14 +106,24 @@
   id: SlasherKnife
   description: A puncturing knife.
   components:
+  - type: Sprite
+    sprite: _QB/Slasher/Objects/Weapons/Melee/machete.rsi
+    state: icon
+  - type: Item
+    sprite: _QB/Slasher/Objects/Weapons/Melee/machete.rsi
+    storedSprite:
+      state: storage
+      sprite: _QB/Slasher/Objects/Weapons/Melee/machete.rsi
   - type: MeleeWeapon
     damage:
       types:
         Piercing: 15
+    resistanceBypass: true
     angle: 0
     animation: WeaponArcThrust
     wideAnimationRotation: -135
   - type: DamageOtherOnHit
+    ignoreResistances: true
     damage:
       types:
         Piercing: 10
@@ -119,7 +140,7 @@
     - BotanyHatchet
   - type: Sharp
   - type: Sprite
-    sprite: Objects/Tools/Hydroponics/hatchet.rsi
+    sprite: _QB/Slasher/Objects/Weapons/Melee/hatchet.rsi
     state: icon
   - type: MeleeWeapon
     wideAnimationRotation: 135
@@ -130,10 +151,10 @@
     soundHit: !type:SoundCollectionSpecifier
       collection: MetalThud
   - type: Item
-    sprite: Objects/Tools/Hydroponics/hatchet.rsi #TEMP
+    sprite: _QB/Slasher/Objects/Weapons/Melee/hatchet.rsi
     storedSprite:
       state: storage
-      sprite: Objects/Tools/Hydroponics/hatchet.rsi #TEMP
+      sprite: _QB/Slasher/Objects/Weapons/Melee/hatchet.rsi
   - type: StaminaDamageOnCollide
     damage: 90 # This Insta-slows people
   - type: EmbeddableProjectile
@@ -147,4 +168,3 @@
   - type: DisarmMalus
   - type: ThrowingAngle
     angle: 135
-
