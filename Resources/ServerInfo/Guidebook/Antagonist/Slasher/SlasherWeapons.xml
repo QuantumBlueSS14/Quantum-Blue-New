@@ -1,4 +1,22 @@
 <Document>
+
+  ## Overview
+  Slasher is granted 3 primary weapons that they can utilize to hunt down their targets. Each weapon has a specific intended usecase, however, emergent situations may require creative application beyond their primary roles.
+
+  ## The Chainsaw
+  <GuideEntityEmbed Entity="SlasherChainsaw" Caption="Slasher Chainsaw"/>
+
+  The Chainsaw is a powerful close-range weapon. Notably, it must be started before it can be used as an effective weapon, requiring intentional activation by the Slasher.
+  It has a fuel gauge that depletes as the Chainsaw is active, however fuel is NOT required for it to be activated, it will simply do reduced damage when out of fuel.
+
+  ## The Knife
+  <GuideEntityEmbed Entity="SlasherKnife" Caption="Slasher Knife"/>
+  The Knife is a more versatile melee weapon compared to the chainsaw. Notably, it ignores any armor resistance the target might have.
+
+  ## The Hatchet
+  <GuideEntityEmbed Entity="SlasherHatchet" Caption="Slasher Hatchet"/>
+  The Hatchet is a throwable weapon that can be used to attack targets from a distance, providing the Slasher with ranged capabilities. Note that it primarily does stamina damage on throw, allowing you to get close and use your other tools.
+
   ## Navigation
 <Table Columns="1">
     <ColorBox>

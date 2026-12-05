@@ -6,7 +6,7 @@
   name: slasher's chainsaw
   parent: BaseItem
   id: SlasherChainsaw
-  description: slasher-chainsaw-description
+  description: The Slasher's Chainsaw, no fuel needed. Welding fuel is used as lubricant for extra damage.
   components:
   - type: MultiHandedItem
   - type: Sharp
@@ -104,7 +104,7 @@
   name: puncture knife
   parent: CombatKnife
   id: SlasherKnife
-  description: slasher-knife-description
+  description: A puncturing knife.
   components:
   - type: Sprite
     sprite: _QB/Slasher/Objects/Weapons/Melee/machete.rsi
@@ -133,7 +133,7 @@
   name: slasher's hatchet
   parent: BaseItem
   id: SlasherHatchet
-  description: slasher-hatchet-description
+  description: A hatchet. It stuns you when it hits you. It is very good at doing that.
   components:
   - type: Tag
     tags:

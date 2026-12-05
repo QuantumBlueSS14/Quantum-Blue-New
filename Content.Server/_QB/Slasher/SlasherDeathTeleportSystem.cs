@@ -27,6 +27,7 @@ using Content.Shared.Atmos.Components;
 using Content.Shared.Light.Components;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
+using Robust.Shared.EntitySerialization;
 using Robust.Shared.Timing;
 
 
@@ -344,11 +345,21 @@ public sealed class SlasherDeathTeleportSystem : EntitySystem
         if (shuttlePath == default)
             return false;
 
-        _map.CreateMap(out var mapId);
-        if (!_mapLoader.TryLoadGrid(mapId, shuttlePath, out var gridEnt))
+        var opts = DeserializationOptions.Default with { InitializeMaps = true };
+        if (!_mapLoader.TryLoadMap(shuttlePath, out var mapEnt, out var grids, opts))
             return false;
 
-        var gridUid = gridEnt.Value.Owner;
+        var mapId = mapEnt.Value.Comp.MapId;
+        var gridUid = EntityUid.Invalid;
+        foreach (var grid in grids)
+        {
+            gridUid = grid.Owner;
+            break;
+        }
+
+        if (gridUid == EntityUid.Invalid)
+            return false;
+
         _map.SetPaused(mapId, false);
         if (!TryComp<MapGridComponent>(gridUid, out _))
             return false;

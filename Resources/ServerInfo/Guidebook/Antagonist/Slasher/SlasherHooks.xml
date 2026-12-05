@@ -1,8 +1,21 @@
 <Document>
-      - Limited Placement
-      - Placement Rules
-      - Indestructible
-      - Soul Fragments
+  # Hooks
+  <GuideEntityEmbed Entity="SlasherMeatHook" Caption="WIP Sprite!"/>
+  Hooks are used by the Slasher to capture it's victims in order to extract Soul Fragments. As a Slasher, Hooks must be placed a fair distance away from the Effigy, and once you choose a spot, that's it. You get two!
+  
+  Hooks are indestructible once placed. There's no getting rid of them as Slasher, or Crew.
+
+  ## Soul Fragments
+  <GuideEntityEmbed Entity="SlasherSoulFragment" Caption="Soul Fragment"/>
+  Soul Fragments are obtained by capturing victims on Hooks. Each captured victim will yield a Soul Fragment, which is essential for the Slasher's round progression.
+  
+  There are some notable restrictions when it comes to Soul Fragments.
+
+  - Soul Fragments cannot be obtained from victims who are not captured on Hooks.
+  - Each victim only yields one Soul Fragment, before becoming unharvestable for a period of time.
+  - Soul Fragments can only be extracted when you have nothing in your hands. Or hand, for single-handed species.
+  - Soul Fragments cannot be dropped, as doing so will make them vanish.
+  - Soul Fragments disappear after a relatively short period of time.
 
       ## Navigation
 <Table Columns="1">

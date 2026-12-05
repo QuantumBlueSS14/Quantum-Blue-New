@@ -1,4 +1,22 @@
 <Document>
+  # Overview
+  Slasher has a choice of many outfits! Pick your favorite, you only get to choose once.
+
+  ## The Greytider
+  <GuideEntityEmbed Entity="ClothingMaskSlasher" Caption="Classic!"/>
+
+  ## The Clown
+  <GuideEntityEmbed Entity="ClothingMaskSlasherClownVoiceChameleon" Caption="Giggles!"/>
+
+  ## The Captain
+  <GuideEntityEmbed Entity="ClothingHeadHatSlasherCaptain" Caption="Make them question authority!"/>
+
+  ## The Spaceman
+  <GuideEntityEmbed Entity="ClothingHeadHelmetSlasherSpaceman" Caption="Spaceproof!"/>
+
+  ## Griffy
+  <GuideEntityEmbed Entity="ClothingHeadSlasherGriffy" Caption="Moldy!"/>
+
   ## Navigation
 <Table Columns="1">
     <ColorBox>

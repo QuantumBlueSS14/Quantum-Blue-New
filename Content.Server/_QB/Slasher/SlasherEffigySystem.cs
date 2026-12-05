@@ -268,12 +268,19 @@ public sealed class SlasherEffigySystem : EntitySystem
     }
 
     /// <summary>
-    /// Cancels placement action attempts once an effigy has already been placed or remains active.
+    /// Cancels placement action attempts once an effigy has already been placed or remains active or if the Slasher has yet to go to the station.
     /// </summary>
     /// <param name="ent">Effigy-placement action entity and component data.</param>
     /// <param name="args">Action-attempt event data.</param>
     private void OnActionAttempt(Entity<SlasherPlaceEffigyActionComponent> ent, ref ActionAttemptEvent args)
     {
+        if (_station.GetOwningStation(args.User) == null)
+        {
+            _popup.PopupEntity(Loc.GetString("slasher-effigy-place-not-on-station"), args.User, args.User, PopupType.MediumCaution);
+            args.Cancelled = true;
+            return;
+        }
+
         if (!_rule.TryGetActiveRule(out var rule))
         {
             args.Cancelled = true;
@@ -296,6 +303,12 @@ public sealed class SlasherEffigySystem : EntitySystem
 
         if (!HasComp<SlasherRoleComponent>(args.Performer))
             return;
+
+        if (_station.GetOwningStation(args.Performer) == null)
+        {
+            _popup.PopupEntity(Loc.GetString("slasher-effigy-place-not-on-station"), args.Performer, args.Performer, PopupType.MediumCaution);
+            return;
+        }
 
         if (!_rule.TryGetActiveRule(out var rule))
         {

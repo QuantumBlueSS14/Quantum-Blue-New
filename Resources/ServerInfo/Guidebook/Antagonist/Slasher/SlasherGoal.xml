@@ -1,4 +1,14 @@
 <Document>
+# The Maze
+
+Slashers are bound to the maze and will always return after being defeated as long as their [textlink="Effigy" link="SlasherEffigy"] is present.
+
+Their gear is similarly bound to them, traveling with them to and from the maze, ensuring they are always equipped for their return.
+
+In order to return, however, Slasher must navigate The Maze, a dark network of hallways and rooms to find a portal back onto their target station.
+
+The Maze is also the endgame of the Slasher, their entire purpose is to execute the Ritual, to send crewmembers to their end in the Maze.
+
     ## Navigation
 <Table Columns="1">
     <ColorBox>

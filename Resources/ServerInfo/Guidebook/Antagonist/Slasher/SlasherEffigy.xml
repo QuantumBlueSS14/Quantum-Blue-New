@@ -1,9 +1,23 @@
 <Document>
-      - Visibility
-      - Pulses
-      - Progession
-        - Code White and Always Vulnerable
-      - Interaction (Science/Crewside)
+
+## Overview
+The Slasher Effigy is a key element of the Slasher's kit. It serves as both the mechanism by which the Slasher completes the ritual and their primary vulnerability.
+
+The Effigy is a physical representation of the Slasher's connection to the ritual, and it must be protected at all costs, as for as long as the Effigy exists, [textlink="the Slasher cannot die." link="SlasherGoal"]
+
+<GuideEntityEmbed Entity="SlasherEffigy" Caption="The Effigy"/>
+
+## How it Works
+
+The Slasher Effigy is placed via a hotbar action. In cases where there's more than 1 slasher, there can only ever be 1 Effigy active at a time.
+When the Effigy is destroyed, the Slasher becomes vulnerable and can be killed until a new Effigy is placed. This can be done by using a Soul Fragment to gain an action charge.
+
+<GuideEntityEmbed Entity="SlasherSoulFragment" Caption="Soul Fragment"/>
+
+The Effigy has several key properties that players should be aware of:
+- Visibility: The Effigy is only always visible to Slashers and Ghosts, and it only becomes visible to crewmembers after the Slasher has fed it a fragment or if a Flash is used nearby.
+- Vulnerability: The Effigy is largely resistant to most forms of damage, however, it's similarity to an Anomaly leaves it vulnerable to specific types of attacks that also affects Anomalies.
+- Code White: After a certain threshold of Soul Fragments have been fed to the Effigy, crew members become aware of the souls of the departed, and additionally, the Effigy becomes more apparent, no longer requiring a flash or other means to be seen.
 
 ## Navigation
 <Table Columns="1">
