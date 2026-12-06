@@ -168,10 +168,10 @@
   categories:
   - UplinkWeaponry
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
+  # - !type:StoreWhitelistCondition QB comment out- this breaks it
+  #   whitelist:
+  #     tags:
+  #     - NukeOpsUplink
 
 - type: listing
   id: uplinkFlamethrower
