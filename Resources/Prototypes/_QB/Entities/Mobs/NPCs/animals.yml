@@ -223,6 +223,17 @@
       visible: false
     - map: [ "clownedon" ]
       sprite: "Effects/creampie.rsi"
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.30
+        density: 80
+        mask:
+          - MobMask
+        layer:
+          - MobLayer
   - type: DamageStateVisuals
     states:
       Alive:
