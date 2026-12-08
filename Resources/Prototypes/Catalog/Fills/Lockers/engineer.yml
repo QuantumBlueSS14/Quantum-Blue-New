@@ -165,6 +165,8 @@
     - id: AirGrenade
     - id: ClothingHandsGlovesColorYellow # QB
     - id: DoorRemoteFirefighting # QB
+    - !type:NestedSelector
+      tableId: RandomAtmosGuidebookTable
 
 - type: entityTable
   id: FillAtmosphericsHardsuit
@@ -210,6 +212,7 @@
     - id: RCD
     - id: RCDAmmo
     - id: MetalFoamGrenade
+    - id: BookEngineersHandbook # QB
 
 - type: entityTable
   id: FillEngineerHardsuit

@@ -65,6 +65,7 @@
         weight: 0.05
     - id: ClothingMaskSterile
     - id: JetInjector
+    - id: BookMedicalReferenceBook # QB
 
 - type: entity
   parent: LockerMedical
@@ -105,6 +106,7 @@
     - id: ClothingMaskSterile
     - id: HandLabeler
       prob: 0.5
+    - id: BookChemicalCompendium # QB
 
 - type: entity
   parent: LockerChemistry
