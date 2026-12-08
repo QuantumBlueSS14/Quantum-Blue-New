@@ -46,6 +46,7 @@
       - id: FlashlightLantern
       - id: Plunger
       - id: WireBrush
+      - id: BookHowToKeepStationClean # QB
 
 # Clown
 - type: entity

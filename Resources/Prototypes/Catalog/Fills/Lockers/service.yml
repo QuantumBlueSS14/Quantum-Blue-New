@@ -28,6 +28,7 @@
       - id: RagItem
     - id: DrinkAppleMartiniCrystalLiteBottleFull #imp
       prob: 0.2
+    - id: BookBartendersManual # QB
 
 #- type: entity
 #  id: LockerFormalFilled
@@ -146,6 +147,7 @@
     - id: ClothingUniformOveralls
     - id: ClothingHeadHatTrucker
       prob: 0.1
+    - id: BookLeafLoversSecret # QB
 
 - type: entity
   id: LockerBotanistLoot
