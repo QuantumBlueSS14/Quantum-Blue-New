@@ -1,0 +1,26 @@
+# Gas reactions
+# Ideally matter isn't lost when boiling. ex condenser mols -> u conversion should be followed (unless there is a waste product). From condenser: 0.2137 u / mol.
+- type: reaction
+  id: WaterBoiling # todo: puddles heated by gas in tile
+  impact: Low
+  minTemp: 374
+  reactants:
+    Water:
+      amount: 1
+  effects:
+  - !type:CreateGas 
+    gas: WaterVapor
+    moles: 4.679
+
+- type: reaction
+  id: PlasmaBoiling
+  impact: Low
+  minTemp: 1000
+  reactants:
+    Plasma:
+      amount: 1
+  effects:
+  - !type:CreateGas
+    gas: Plasma
+    moles: 4.679
+# oxygen, nitrogen, ammonia, CO2 could be added when there are more refigeration systems in place ( ex chemistry jugs have set temperatures, and a cold plate exists)
