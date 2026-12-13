@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2025 Quantum-cross <7065792+Quantum-cross@users.noreply.github.com>
+
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
@@ -26,11 +28,11 @@ namespace Content.Server.Preferences.Managers
 
         Task SetProfile(NetUserId userId, int slot, ICharacterProfile profile);
         Task SetConstructionFavorites(NetUserId userId, List<ProtoId<ConstructionPrototype>> favorites);
-        Task SetJobPriorities(NetUserId userId, Dictionary<ProtoId<JobPrototype>, JobPriority> jobPriorities); // QB edit: expose direct job-priority updates for integration test helpers and server-side callers.
-        Task DeleteProfile(NetUserId userId, int slot); // QB edit: expose profile deletion for integration test cleanup paths.
+        Task SetJobPriorities(NetUserId userId, Dictionary<ProtoId<JobPrototype>, JobPriority> jobPriorities); //Funky #1290
+        Task DeleteProfile(NetUserId userId, int slot); //Funky #1290
     }
 
-    public sealed class PlayerJobPriorityChangedEvent : EntityEventArgs // Funky add start
+    public sealed class PlayerJobPriorityChangedEvent : EntityEventArgs //Funky add start
     {
         public readonly ICommonSession Session;
         public readonly Dictionary<ProtoId<JobPrototype>, JobPriority> OldPriorities;
@@ -45,5 +47,5 @@ namespace Content.Server.Preferences.Managers
             OldPriorities = oldPriorities;
             NewPriorities = newPriorities;
         }
-    } // Funky add end
+    } //Funky add end
 }

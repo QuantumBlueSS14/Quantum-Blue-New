@@ -2,7 +2,7 @@
 using Robust.Shared.Network;
 using Robust.Shared.Serialization;
 
-// Funky add
+//Funky add
 
 namespace Content.Shared.Preferences
 {

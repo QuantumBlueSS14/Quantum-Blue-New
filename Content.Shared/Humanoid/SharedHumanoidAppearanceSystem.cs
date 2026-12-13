@@ -77,8 +77,8 @@ public abstract class SharedHumanoidAppearanceSystem : EntitySystem
         //Funky #1290 - Version 1 stored job priorities on each character.
         // QB start - Some exports omit the old map or already contain the MCQ job set.
         if (export.Version == 1 && root["profile"] is YamlMappingNode data &&
-            data.Children.TryGetValue(new YamlScalarNode("_jobPriorities"), out var oldJobs) &&
-            oldJobs is YamlMappingNode jobPriorities)
+            data.FirstOrDefault(entry => entry.Key is YamlScalarNode { Value: "_jobPriorities" }).Value
+                is YamlMappingNode jobPriorities)
         {
             var jobPreferences = new HashSet<ProtoId<JobPrototype>>();
             foreach (var (job, priority) in jobPriorities)

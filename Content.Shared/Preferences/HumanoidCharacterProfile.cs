@@ -40,7 +40,7 @@
 // SPDX-FileCopyrightText: 2025 taydeo <td12233a@gmail.com>
 //
 // SPDX-License-Identifier: MIT
-// Funky rewrite
+//Funky rewrite
 
 using System;
 using System.Linq;
@@ -64,7 +64,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
-using Content.Shared._CD.Records; // QB - Character Records
+using Content.Shared._CD.Records; // CD - Character Records
 
 namespace Content.Shared.Preferences
 {
@@ -161,11 +161,6 @@ namespace Content.Shared.Preferences
         /// <see cref="_jobPriorities"/>
         /// </summary>
         public IReadOnlySet<ProtoId<JobPrototype>> JobPreferences => _jobPreferences;
-
-        // Compatibility shim for existing UI and systems that still consume per-profile priorities.
-        // Multichar queuing uses binary per-profile job enablement; non-never values map to enabled.
-        public IReadOnlyDictionary<ProtoId<JobPrototype>, JobPriority> JobPriorities =>
-            _jobPreferences.ToDictionary(x => x, _ => JobPriority.Medium);
 
         /// <summary>
         /// <see cref="_antagPreferences"/>
@@ -319,7 +314,7 @@ namespace Content.Shared.Preferences
             if (prototypeManager.TryIndex<SpeciesPrototype>(species, out var speciesPrototype))
             {
                 sex = random.Pick(speciesPrototype.Sexes);
-                age = random.Next(speciesPrototype.MinAge, speciesPrototype.OldAge); // people don't look and keep making 119 year old characters with zero rp, cap it at middle aged
+                age = random.Next(speciesPrototype.MinAge, speciesPrototype.AncientAge); // QB
             }
 
             var gender = Gender.Epicene;
@@ -401,57 +396,12 @@ namespace Content.Shared.Preferences
             return new(this) { SpawnPriority = spawnPriority };
         }
 
-        // Begin QB - Character Records
+        // Begin CD - Character Records
         public HumanoidCharacterProfile WithCDCharacterRecords(PlayerProvidedCharacterRecords records)
         {
             return new HumanoidCharacterProfile(this) { CDCharacterRecords = records };
         }
-        // End QB - Character Records
-
-        public HumanoidCharacterProfile WithJobPreferences(IEnumerable<ProtoId<JobPrototype>> jobPreferences)
-        {
-            return new(this)
-            {
-                _jobPreferences = new HashSet<ProtoId<JobPrototype>>(jobPreferences),
-            };
-        }
-
-        public HumanoidCharacterProfile WithJobPriorities(IEnumerable<KeyValuePair<ProtoId<JobPrototype>, JobPriority>> jobPriorities)
-        {
-            var jobs = jobPriorities
-                .Where(x => x.Value != JobPriority.Never)
-                .Select(x => x.Key);
-
-            return WithJobPreferences(jobs);
-        }
-
-        public HumanoidCharacterProfile WithJob(ProtoId<JobPrototype> jobId, bool include = true)
-        {
-            var jobPreferences = new HashSet<ProtoId<JobPrototype>>(_jobPreferences);
-            if (include)
-            {
-                jobPreferences.Add(jobId);
-            }
-            else
-            {
-                jobPreferences.Remove(jobId);
-            }
-
-            return new(this)
-            {
-                _jobPreferences = jobPreferences,
-            };
-        }
-
-        public HumanoidCharacterProfile WithoutJob(ProtoId<JobPrototype> jobId)
-        {
-            return WithJob(jobId, false);
-        }
-
-        public HumanoidCharacterProfile WithJobPriority(ProtoId<JobPrototype> jobId, JobPriority priority)
-        {
-            return priority == JobPriority.Never ? WithJob(jobId, false) : WithJob(jobId, true);
-        }
+        // End CD - Character Records
 
         public HumanoidCharacterProfile WithPreferenceUnavailable(PreferenceUnavailableMode mode)
         {
@@ -517,6 +467,11 @@ namespace Content.Shared.Preferences
                 {
                     continue;
                 }
+
+                // QB start - Traits in the same subcategory are mutually exclusive.
+                if (traitProto != otherProto && traitProto.Subcategories.Overlaps(otherProto.Subcategories))
+                    return new(this);
+                // QB end
 
                 count += otherProto.Cost;
             }

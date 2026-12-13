@@ -25,7 +25,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-// Funky rewrite
+//Funky rewrite
 
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
@@ -50,7 +50,7 @@ namespace Content.Server.Preferences.Managers
     /// Sends <see cref="MsgPreferencesAndSettings"/> before the client joins the lobby.
     /// Receives <see cref="MsgSelectCharacter"/> and <see cref="MsgUpdateCharacter"/> at any time.
     /// </summary>
-    public sealed class ServerPreferencesManager : IServerPreferencesManager, IPostInjectInit
+    public sealed partial class ServerPreferencesManager : IServerPreferencesManager, IPostInjectInit // QB
     {
         [Dependency] private readonly IServerNetManager _netManager = default!;
         [Dependency] private readonly IConfigurationManager _cfg = default!;
@@ -146,6 +146,7 @@ namespace Content.Server.Preferences.Managers
             };
 
             prefsData.Prefs = new PlayerPreferences(profiles, slot, curPrefs.AdminOOCColor, curPrefs.JobPriorities, curPrefs.ConstructionFavorites);
+            NotifyQueueChanged(session, curPrefs, prefsData.Prefs); // QB
 
             if (ShouldStorePrefs(session.Channel.AuthType))
                 await _db.SaveCharacterSlotAsync(userId, profile, slot);
@@ -169,114 +170,7 @@ namespace Content.Server.Preferences.Managers
 
         private async void HandleDeleteCharacterMessage(MsgDeleteCharacter message)
         {
-            await DeleteProfile(message.MsgChannel.UserId, message.Slot); // I FORGOT ANOTHER ASYNC/AWAIT!!! QB
-        }
-
-        public async Task DeleteProfile(NetUserId userId, int slot)
-        {
-            if (!_cachedPlayerPrefs.TryGetValue(userId, out var prefsData) || !prefsData.PrefsLoaded)
-            {
-                Logger.WarningS("prefs", $"User {userId} tried to modify preferences before they loaded.");
-                return;
-            }
-
-            if (slot < 0 || slot >= MaxCharacterSlots)
-                return;
-
-            var curPrefs = prefsData.Prefs!;
-            var session = _playerManager.GetSessionById(userId);
-
-            // If they try to delete the slot they have selected then we switch to another one.
-            // Of course, that's only if they HAVE another slot.
-            int? nextSlot = null;
-            if (curPrefs.SelectedCharacterIndex == slot)
-            {
-                // That ! on the end is because Rider doesn't like .NET 5.
-                var (ns, profile) = curPrefs.Characters.FirstOrDefault(p => p.Key != slot)!;
-                if (profile == null)
-                    return;
-
-                nextSlot = ns;
-            }
-
-            var profiles = new Dictionary<int, ICharacterProfile>(curPrefs.Characters);
-            profiles.Remove(slot);
-
-            prefsData.Prefs = new PlayerPreferences(profiles, nextSlot ?? curPrefs.SelectedCharacterIndex, curPrefs.AdminOOCColor, curPrefs.JobPriorities, curPrefs.ConstructionFavorites);
-
-            if (!ShouldStorePrefs(session.Channel.AuthType))
-                return;
-
-            if (nextSlot != null)
-                await _db.DeleteSlotAndSetSelectedIndex(userId, slot, nextSlot.Value);
-            else
-                await _db.SaveCharacterSlotAsync(userId, null, slot);
-        }
-
-        private async void HandleSetCharacterEnableMessage(MsgSetCharacterEnable message)
-        {
-            var slot = message.CharacterIndex;
-            var val = message.EnabledValue;
-
-            var userId = message.MsgChannel.UserId;
-
-            if (!_cachedPlayerPrefs.TryGetValue(userId, out var prefsData) || !prefsData.PrefsLoaded)
-            {
-                Logger.WarningS("prefs", $"User {userId} tried to modify preferences before they loaded.");
-                return;
-            }
-
-            var curPrefs = prefsData.Prefs!;
-            var session = _playerManager.GetSessionById(userId);
-
-            if (!curPrefs.Characters.TryGetValue(slot, out var characterProfile))
-            {
-                // Non-existent slot.
-                return;
-            }
-
-            if (characterProfile is not HumanoidCharacterProfile profile)
-                return;
-
-            profile.Enabled = val;
-            var profiles = new Dictionary<int, ICharacterProfile>(curPrefs.Characters)
-            {
-                [slot] = new HumanoidCharacterProfile(profile),
-            };
-
-            prefsData.Prefs = new PlayerPreferences(profiles, slot, curPrefs.AdminOOCColor, curPrefs.JobPriorities, curPrefs.ConstructionFavorites);
-
-            if (ShouldStorePrefs(session.Channel.AuthType))
-                await _db.SaveCharacterSlotAsync(userId, profile, slot);
-        }
-
-        private async void HandleUpdateJobPrioritiesMessage(MsgUpdateJobPriorities message)
-        {
-            await SetJobPriorities(message.MsgChannel.UserId, message.JobPriorities);
-        }
-
-        public async Task SetJobPriorities(NetUserId userId, Dictionary<ProtoId<JobPrototype>, JobPriority> jobPriorities)
-        {
-            if (!_cachedPlayerPrefs.TryGetValue(userId, out var prefsData) || !prefsData.PrefsLoaded)
-            {
-                Logger.WarningS("prefs", $"User {userId} tried to modify preferences before they loaded.");
-                return;
-            }
-
-            var curPrefs = prefsData.Prefs!;
-            var session = _playerManager.GetSessionById(userId);
-
-            prefsData.Prefs = new PlayerPreferences(curPrefs.Characters,
-                curPrefs.SelectedCharacterIndex,
-                curPrefs.AdminOOCColor,
-                jobPriorities,
-                curPrefs.ConstructionFavorites);
-
-            if (ShouldStorePrefs(session.Channel.AuthType))
-                await _db.SaveJobPrioritiesAsync(userId, jobPriorities);
-
-            var evt = new PlayerJobPriorityChangedEvent(session, curPrefs.JobPriorities, jobPriorities); // QB edit: preserve job-priority change notifications for ready-manifest and related listeners.
-            _entityManager.EventBus.QueueEvent(EventSource.Local, evt);
+            await DeleteProfile(message.MsgChannel.UserId, message.Slot); // QB
         }
 
         private async void HandleUpdateConstructionFavoritesMessage(MsgUpdateConstructionFavorites message)
@@ -440,26 +334,7 @@ namespace Content.Server.Preferences.Managers
             // such as removed jobs still being selected.
             var prototypeManager = collection.Resolve<IPrototypeManager>();
 
-            var priorities = new Dictionary<ProtoId<JobPrototype>, JobPriority>(prefs.JobPriorities
-                .Where(p => prototypeManager.TryIndex(p.Key, out var job) && job.SetPreference && p.Value switch
-                {
-                    JobPriority.Never => false, // Drop never since that's assumed default.
-                    JobPriority.Low => true,
-                    JobPriority.Medium => true,
-                    JobPriority.High => true,
-                    _ => false
-                }));
-
-            var hasHighPrio = false;
-            foreach (var (key, value) in priorities)
-            {
-                if (value != JobPriority.High)
-                    continue;
-
-                if (hasHighPrio)
-                    priorities[key] = JobPriority.Medium;
-                hasHighPrio = true;
-            }
+            var priorities = SanitizeJobPriorities(prefs.JobPriorities, prototypeManager); // QB
 
             return new PlayerPreferences(prefs.Characters.Select(p =>
             {
