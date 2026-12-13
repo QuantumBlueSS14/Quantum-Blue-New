@@ -77,17 +77,19 @@ namespace Content.Server.GameTicking.Commands
                 }
 
                 var station = _entManager.GetEntity(new NetEntity(sid));
-                var jobPrototype = _prototypeManager.Index<JobPrototype>(id);
-                if(!stationJobs.TryGetJobSlot(station, jobPrototype, out var slots) || slots == 0)
+                // QB start - Reject unknown jobs before checking station slots.
+                if (!_prototypeManager.TryIndex<JobPrototype>(id, out var jobPrototype))
+                {
+                    shell.WriteError(Loc.GetString("game-ticker-player-no-jobs-available-when-joining"));
+                    return;
+                }
+
+                if (!stationJobs.TryGetJobSlot(station, jobPrototype, out var slots) || slots == 0)
                 {
                     shell.WriteLine($"{jobPrototype.LocalizedName} has no available slots.");
                     return;
                 }
-
-                if (_adminManager.IsAdmin(player) && _cfg.GetCVar(CCVars.AdminDeadminOnJoin))
-                {
-                    _adminManager.DeAdmin(player);
-                }
+                // QB end
 
                 if (args.Length == 3)
                 {
@@ -97,17 +99,24 @@ namespace Content.Server.GameTicking.Commands
                         return;
                     }
 
-                    if (!_preferencesManager.GetPreferences(player.UserId).TryGetHumanoidInSlot(charSlot, out var humanoid))
+                    // QB start - Only resolve slots owned by the joining player.
+                    if (!_preferencesManager.TryGetCachedPreferences(player.UserId, out var preferences) ||
+                        !preferences.TryGetHumanoidInSlot(charSlot, out var humanoid))
                     {
-                        shell.WriteLine("No profile in slot.");
+                        shell.WriteError(Loc.GetString("game-ticker-player-no-character-for-job-available-when-joining", ("job", jobPrototype.LocalizedName)));
                         return;
                     }
 
                     ticker.MakeJoinGame(player, humanoid, station, id);
-                    return;
+                }
+                else
+                {
+                    ticker.MakeJoinGame(player, station, id);
                 }
 
-                ticker.MakeJoinGame(player, station, id);
+                if (ticker.UserHasJoinedGame(player) && _adminManager.IsAdmin(player) && _cfg.GetCVar(CCVars.AdminDeadminOnJoin))
+                    _adminManager.DeAdmin(player);
+                // QB end
                 return;
             }
 

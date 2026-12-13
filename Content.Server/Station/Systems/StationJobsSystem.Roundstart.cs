@@ -14,7 +14,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
 
-// Funky rewrite
+//Funky rewrite
 namespace Content.Server.Station.Systems;
 
 // Contains code for round-start spawning.
@@ -359,69 +359,13 @@ public sealed partial class StationJobsSystem
     {
         var outputDict = new Dictionary<NetUserId, List<string>>(profiles.Count);
 
-        foreach (var (player, profile) in profiles)
+        // QB start - Keep queue checks separate from station slot distribution.
+        foreach (var player in profiles.Keys)
         {
-            if (!_player.TryGetSessionById(player, out var session))
-                continue;
-
-            var roleBans = _banManager.GetJobBans(player);
-            var isPreselectedAntag = _antag.GetPreSelectedAntagSessions().Contains(session);
-            var preselectedAntags = _antag.GetPreSelectedAntagDefinitions(session);
-
-            if (onlyAntags && !isPreselectedAntag)
-                continue;
-            IReadOnlyDictionary<ProtoId<JobPrototype>, JobPriority> playerJobs;
-            if (_serverPreferences.TryGetCachedPreferences(player, out var prefs))
-            {
-                var filtered = prefs.JobPrioritiesFiltered();
-                playerJobs = filtered.Count > 0 ? filtered : profile.JobPriorities;
-            }
-            else
-            {
-                playerJobs = profile.JobPriorities;
-            }
-            var profileJobs = playerJobs.Keys.ToList();
-            var ev = new StationJobsGetCandidatesEvent(player, profileJobs);
-            RaiseLocalEvent(ref ev);
-
-            List<string>? availableJobs = null;
-
-            foreach (var jobId in profileJobs)
-            {
-                var priority = playerJobs[jobId];
-
-                if (!(priority == selectedPriority || selectedPriority is null))
-                    continue;
-
-                if (!_prototypeManager.Resolve(jobId, out var job))
-                    continue;
-
-                // If we're an antag but the job can't be an antag, don't allow this job
-                if (isPreselectedAntag && !job.CanBeAntag)
-                    continue;
-
-                // If we're an antag, make sure that we have a character that is eligible to
-                // become all of our selected antags
-                // if (isPreselectedAntag && !preselectedAntags.All(antag =>
-                //         _antag.HasPrimaryAntagPreference(session, antag, AntagSelectionTime.IntraPlayerSpawn, job)))
-                //     continue;
-                if (isPreselectedAntag &&
-                    !_antag.GetEligibleAntagProfiles(session, preselectedAntags, jobId).Any())
-                    continue;
-
-                if (weight is not null && job.Weight != weight.Value)
-                    continue;
-
-                if (!(roleBans == null || !roleBans.Contains(jobId))) //TODO: Replace with IsRoleBanned
-                    continue;
-
-                availableJobs ??= new List<string>(playerJobs.Count);
-                availableJobs.Add(jobId);
-            }
-
-            if (availableJobs is not null)
-                outputDict.Add(player, availableJobs);
+            if (GetQueuedJobs(player, weight, selectedPriority, onlyAntags) is { } jobs)
+                outputDict.Add(player, jobs);
         }
+        // QB end
 
         return outputDict;
     }

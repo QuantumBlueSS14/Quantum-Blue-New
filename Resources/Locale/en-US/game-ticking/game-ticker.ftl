@@ -25,6 +25,8 @@ game-ticker-get-info-preround-text = Hi and welcome to [color=white]Space Statio
                             >[color=yellow]{$desc}[/color]
 game-ticker-no-map-selected = [color=yellow]Map not yet selected![/color]
 game-ticker-player-no-jobs-available-when-joining = When attempting to join to the game, no jobs were available.
+# QB
+game-ticker-player-no-character-for-job-available-when-joining = No eligible character is available for { $job }.
 game-ticker-welcome-to-the-station = Welcome to the station crew, enjoy your stay!
 
 # Displayed in chat to admins when a player joins

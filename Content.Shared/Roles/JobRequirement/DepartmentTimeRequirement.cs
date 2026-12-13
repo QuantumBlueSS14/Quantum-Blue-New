@@ -27,12 +27,12 @@ public sealed partial class DepartmentTimeRequirement : JobRequirement
     public override bool Check(IEntityManager entManager,
         IPrototypeManager protoManager,
         HumanoidCharacterProfile? profile,
-        IReadOnlyDictionary<string, TimeSpan>? playTimes,
+        IReadOnlyDictionary<string, TimeSpan>? playTimes, //Funky #1290
         [NotNullWhen(false)] out FormattedMessage? reason)
     {
         reason = new FormattedMessage();
 
-        // If playTimes is null, we're not going to check against playtime requirements
+        //Funky #1290 - Skip playtime requirements when timers are disabled.
         if (playTimes == null)
             return true;
 

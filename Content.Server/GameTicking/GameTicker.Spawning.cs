@@ -46,9 +46,11 @@
 // SPDX-FileCopyrightText: 2025 pa.pecherskij <pa.pecherskij@interfax.ru>
 // SPDX-FileCopyrightText: 2025 slarticodefast <161409025+slarticodefast@users.noreply.github.com>
 // SPDX-FileCopyrightText: 2025 taydeo <td12233a@gmail.com>
+// SPDX-FileCopyrightText: 2025 Quantum-cross <7065792+Quantum-cross@users.noreply.github.com>
+// SPDX-FileCopyrightText: 2025 W.xyz() <tptechteam@gmail.com>
 //
 // SPDX-License-Identifier: MIT
-// Funky rewrite
+//Funky rewrite
 
 using System.Globalization;
 using System.Linq;
@@ -116,6 +118,24 @@ namespace Content.Server.GameTicking
             Dictionary<NetUserId, HumanoidCharacterProfile> profiles,
             bool force)
         {
+            // QB start - Refresh the queue before rules inspect the round-start profiles.
+            foreach (var session in readyPlayers.ToArray())
+            {
+                if (!_preferencesManager.TryGetCachedPreferences(session.UserId, out var prefs))
+                    continue;
+
+                var enabled = prefs.GetRandomEnabledProfile();
+                if (enabled == null || LobbyEnabled && prefs.JobPrioritiesFiltered().Count == 0)
+                {
+                    readyPlayers.Remove(session);
+                    profiles.Remove(session.UserId);
+                    continue;
+                }
+
+                profiles[session.UserId] = enabled;
+            }
+            // QB end
+
             // Allow game rules to spawn players by themselves if needed. (For example, nuke ops or wizard)
             RaiseLocalEvent(new RulePlayerSpawningEvent(readyPlayers, profiles, force));
 
@@ -144,6 +164,15 @@ namespace Content.Server.GameTicking
             var spawnableStations = GetSpawnableStations();
             var assignedJobs = _stationJobs.AssignJobs(profiles, spawnableStations);
 
+            // QB start - Assignment omits players who could not get a compatible job.
+            foreach (var session in readyPlayers)
+            {
+                if (!assignedJobs.ContainsKey(session.UserId))
+                    assignedJobs[session.UserId] = (null, EntityUid.Invalid);
+            }
+            var spawnedPlayers = new List<ICommonSession>();
+            // QB end
+
             // Calculate extended access for stations.
             var stationJobCounts = spawnableStations.ToDictionary(e => e, _ => 0);
             foreach (var (netUser, (job, station)) in assignedJobs)
@@ -154,6 +183,7 @@ namespace Content.Server.GameTicking
                     var evNoJobs = new NoJobsAvailableSpawningEvent(playerSession); // Used by gamerules to wipe their antag slot, if they got one
                     RaiseLocalEvent(evNoJobs);
 
+                    profiles.Remove(netUser); // QB - Exclude unassigned players from post-spawn rules.
                     _chatManager.DispatchServerMessage(playerSession, Loc.GetString("job-not-available-wait-in-lobby"));
                 }
                 else
@@ -170,59 +200,32 @@ namespace Content.Server.GameTicking
                 if (job == null)
                     continue;
 
-                // Select a profile for the player
-                var playerPrefs = _preferencesManager.GetPreferences(player);
-                var playerProfiles = playerPrefs.GetAllEnabledProfilesForJob(job.Value);
-                var filteredPlayerProfiles = playerProfiles.Values.Where(profile =>
-                    JobRequirements.TryRequirementsMet(job.Value,
-                        null,
-                        out _,
-                        EntityManager,
-                        _prototypeManager,
-                        profile)
-                    );
-
-                var finalPlayerProfiles = filteredPlayerProfiles.ToList();
-                if (finalPlayerProfiles.Count == 0)
+                // QB start - Keep the same job and antagonist restrictions used for assignment.
+                var session = _playerManager.GetSessionById(player);
+                var profile = PickQueuedProfile(session, job.Value);
+                if (profile == null)
                 {
-                    var allProfiles = playerPrefs.GetAllProfilesForJob(job.Value);
-                    finalPlayerProfiles.AddRange(allProfiles.Values.Where(profile =>
-                        JobRequirements.TryRequirementsMet(job.Value,
-                            null,
-                            out _,
-                            EntityManager,
-                            _prototypeManager,
-                            profile)));
-                }
-
-                if (finalPlayerProfiles.Count == 0 &&
-                    profiles.TryGetValue(player, out var selectedProfile) &&
-                    JobRequirements.TryRequirementsMet(job.Value,
-                        null,
-                        out _,
-                        EntityManager,
-                        _prototypeManager,
-                        selectedProfile))
-                {
-                    finalPlayerProfiles.Add(selectedProfile);
-                }
-
-                if (finalPlayerProfiles.Count == 0)
+                    profiles.Remove(player);
+                    RaiseLocalEvent(new NoJobsAvailableSpawningEvent(session));
+                    _chatManager.DispatchServerMessage(session, Loc.GetString("job-not-available-wait-in-lobby"));
                     continue;
+                }
 
-                var profile = _robustRandom.Pick(finalPlayerProfiles);
-
-                SpawnPlayer(_playerManager.GetSessionById(player), profile, station, job, false);
+                profiles[player] = profile;
+                SpawnPlayer(session, profile, station, job, false);
+                spawnedPlayers.Add(session);
+                // QB end
             }
 
             RefreshLateJoinAllowed();
 
             // Allow rules to add roles to players who have been spawned in. (For example, on-station traitors)
             RaiseLocalEvent(new RulePlayerJobsAssignedEvent(
-                assignedJobs.Keys.Select(x => _playerManager.GetSessionById(x)).ToArray(),
+                spawnedPlayers.ToArray(), // QB
                 profiles,
                 force));
         }
+
 
         private void SpawnPlayer(ICommonSession player,
             EntityUid station,
@@ -230,19 +233,7 @@ namespace Content.Server.GameTicking
             bool lateJoin = true,
             bool silent = false)
         {
-            var jobBans = _banManager.GetJobBans(player.UserId);
-            if (jobBans == null || jobId != null && jobBans.Contains(jobId))
-                return;
-
-            if (jobId != null)
-            {
-                var ev = new IsRoleAllowedEvent(player, [new ProtoId<JobPrototype>(jobId)], null); // QB edit: this branch gates role eligibility through IsRoleAllowedEvent.
-                RaiseLocalEvent(ref ev);
-                if (ev.Cancelled)
-                    return;
-            }
-
-            SpawnPlayer(player, null, station, jobId, lateJoin, silent);
+            SpawnPlayer(player, null, station, jobId, lateJoin, silent); //Funky #1290
         }
 
         private void SpawnPlayer(ICommonSession player,
@@ -285,83 +276,55 @@ namespace Content.Server.GameTicking
             }
             // QB end
 
-            var playerPreferences = _preferencesManager.GetPreferences(player.UserId);
-            var spawnEventProfile = character
-                                    ?? playerPreferences.SelectedCharacter as HumanoidCharacterProfile
-                                    ?? playerPreferences.GetRandomEnabledProfile();
-            if (spawnEventProfile == null)
+            // QB start - Resolve the job and character once, before notifying spawn handlers.
+            if (jobId == null)
+            {
+                var restrictedRoles = new HashSet<ProtoId<JobPrototype>>();
+                var ev = new GetDisallowedJobsEvent(player, restrictedRoles);
+                RaiseLocalEvent(ref ev);
+
+                var bans = _banManager.GetJobBans(player.UserId);
+                if (bans == null)
+                    return;
+
+                restrictedRoles.UnionWith(bans);
+                var priorities = _preferencesManager.GetPreferences(player.UserId).JobPrioritiesFiltered();
+                jobId = _stationJobs.PickBestAvailableJobWithPriority(station, priorities, true, restrictedRoles);
+                if (jobId == null && !LobbyEnabled)
+                    jobId = _stationJobs.GetAvailableJobs(station).FirstOrDefault(job => !restrictedRoles.Contains(job));
+            }
+
+            if (jobId == null)
+            {
+                if (!LobbyEnabled)
+                    JoinAsObserver(player);
+
+                RaiseLocalEvent(new NoJobsAvailableSpawningEvent(player));
+                _chatManager.DispatchServerMessage(player, Loc.GetString("game-ticker-player-no-jobs-available-when-joining"));
+                return;
+            }
+
+            character ??= PickQueuedProfile(player, jobId);
+            if (character == null || lateJoin && !CanJoinJob(player, jobId, character))
             {
                 if (!LobbyEnabled)
                     JoinAsObserver(player);
 
                 _chatManager.DispatchServerMessage(player,
-                    Loc.GetString("game-ticker-player-no-character-for-job-available-when-joining", ("job", jobId ?? "Unknown")));
+                    Loc.GetString("game-ticker-player-no-character-for-job-available-when-joining", ("job", jobId)));
                 return;
             }
 
-            // We raise this event to allow other systems to handle spawning this player themselves. (e.g. late-join wizard, etc)
-            var bev = new PlayerBeforeSpawnEvent(player, spawnEventProfile, jobId, lateJoin, station);
+            var queuedProfile = character;
+            character = RandomizeSpawnProfile(character);
+            var bev = new PlayerBeforeSpawnEvent(player, character, jobId, lateJoin, station);
             RaiseLocalEvent(bev);
-
-            // Do nothing, something else has handled spawning this player for us!
             if (bev.Handled)
             {
                 PlayerJoinGame(player, silent);
                 return;
             }
-
-            // Figure out job restrictions
-            var restrictedRoles = new HashSet<ProtoId<JobPrototype>>();
-            var ev = new GetDisallowedJobsEvent(player, restrictedRoles);
-            RaiseLocalEvent(ref ev);
-
-            var jobBans = _banManager.GetJobBans(player.UserId);
-            if (jobBans != null)
-                restrictedRoles.UnionWith(jobBans);
-
-            // Pick best job best on prefs.
-            var jobPrioritiesFiltered = playerPreferences.JobPrioritiesFiltered();
-            var playerJobPriorities = jobPrioritiesFiltered.Count > 0
-                ? jobPrioritiesFiltered
-                : spawnEventProfile.JobPriorities;
-            jobId ??= _stationJobs.PickBestAvailableJobWithPriority(station,
-                playerJobPriorities,
-                true,
-                restrictedRoles);
-            if (jobId is null && !LobbyEnabled)
-            {
-                jobId = _stationJobs.GetAvailableJobs(station).FirstOrDefault(job => !restrictedRoles.Contains(job));
-            }
-            // If no job available, stay in lobby, or if no lobby spawn as observer
-            if (jobId is null)
-            {
-                if (!LobbyEnabled)
-                {
-                    JoinAsObserver(player);
-                }
-
-                var evNoJobs = new NoJobsAvailableSpawningEvent(player); // Used by gamerules to wipe their antag slot, if they got one
-                RaiseLocalEvent(evNoJobs);
-
-                _chatManager.DispatchServerMessage(player,
-                    Loc.GetString("game-ticker-player-no-jobs-available-when-joining"));
-                return;
-            }
-
-            // Job has been selected concretely, let's make sure the character profile is concrete
-            character ??= playerPreferences.SelectProfileForJob(jobId);
-            if (character == null && !LobbyEnabled)
-                character = spawnEventProfile;
-            if (character == null)
-            {
-                if (!LobbyEnabled)
-                {
-                    JoinAsObserver(player);
-                }
-                _chatManager.DispatchServerMessage(player,
-                    Loc.GetString("game-ticker-player-no-character-for-job-available-when-joining", ("job", jobId)));
-                return;
-            }
+            // QB end
 
             if (player.AttachedEntity is { } existing && HasComp<GhostComponent>(existing))
                 Del(existing);
@@ -457,6 +420,7 @@ namespace Content.Server.GameTicking
 
             // We raise this event directed to the mob, but also broadcast it so game rules can do something now.
             PlayersJoinedRoundNormally++;
+            _antagSelection.SetSpawnProfile(mob, queuedProfile); // QB - Preserve opt-ins across appearance randomization.
             var aev = new PlayerSpawnCompleteEvent(mob,
                 player,
                 jobId,

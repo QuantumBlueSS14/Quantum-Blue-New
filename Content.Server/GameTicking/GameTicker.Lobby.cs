@@ -40,7 +40,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Player;
 using System.Text;
 
-// Funky rewrite
+//Funky rewrite
 
 namespace Content.Server.GameTicking
 {

@@ -21,7 +21,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-// Funky rewrite
+//Funky rewrite
 
 using System.Linq;
 using Content.Server.Administration;
@@ -53,7 +53,7 @@ namespace Content.Server.Players.PlayTimeTracking;
 /// <summary>
 /// Connects <see cref="PlayTimeTrackingManager"/> to the simulation state. Reports trackers and such.
 /// </summary>
-public sealed class PlayTimeTrackingSystem : EntitySystem
+public sealed partial class PlayTimeTrackingSystem : EntitySystem // QB
 {
     [Dependency] private readonly IAdminManager _adminManager = default!;
     [Dependency] private readonly IAfkManager _afk = default!;
@@ -204,8 +204,14 @@ public sealed class PlayTimeTrackingSystem : EntitySystem
 
     private void OnIsRoleAllowed(ref IsRoleAllowedEvent ev)
     {
-        if (!IsAllowed(ev.Player, ev.Jobs) || !IsAllowed(ev.Player, ev.Antags))
+        // QB start - Manual late join checks the specified character independently of queue preferences.
+        var player = ev.Player;
+        var jobsAllowed = ev.Profile is { } profile
+            ? ev.Jobs == null || ev.Jobs.All(job => MeetsJobRequirements(player, job, profile))
+            : IsAllowed(player, ev.Jobs);
+        if (!jobsAllowed || !IsAllowed(player, ev.Antags))
             ev.Cancelled = true;
+        // QB end
     }
 
     private void OnGetDisallowedJobs(ref GetDisallowedJobsEvent ev)
@@ -231,33 +237,9 @@ public sealed class PlayTimeTrackingSystem : EntitySystem
         return playTimes;
     }
 
-    private List<HumanoidCharacterProfile> GetProfilesForJobChecks(NetUserId userId, ProtoId<JobPrototype> job)
-    {
-        var prefs = _preferencesManager.GetPreferences(userId);
-        var enabledProfiles = prefs.GetAllEnabledProfilesForJob(job).Values.ToList();
-        if (enabledProfiles.Count > 0)
-            return enabledProfiles;
-
-        return prefs.GetAllProfilesForJob(job).Values.ToList();
-    }
-
-    private List<HumanoidCharacterProfile> GetProfilesForRoleChecks(NetUserId userId)
-    {
-        var prefs = _preferencesManager.GetPreferences(userId);
-        var allProfiles = prefs.Characters.Values.OfType<HumanoidCharacterProfile>().ToList();
-        var enabledProfiles = allProfiles.Where(profile => profile.Enabled).ToList();
-        return enabledProfiles.Count > 0 ? enabledProfiles : allProfiles;
-    }
-
     public bool IsAllowed(ICommonSession player, string role)
     {
-        if (!_prototypes.TryIndex<JobPrototype>(role, out var job))
-            return true;
-
-        var playTimes = GetPlayTimesIfEnabled(player);
-
-        var profilesForCheck = GetProfilesForJobChecks(player.UserId, job);
-        return profilesForCheck.Any(profile => JobRequirements.TryRequirementsMet(job, playTimes, out _, EntityManager, _prototypes, profile));
+        return IsAllowed(player, new ProtoId<JobPrototype>(role)); // QB
     }
 
     public bool IsAllowed(ICommonSession player, List<ProtoId<JobPrototype>>? jobs)
@@ -294,8 +276,7 @@ public sealed class PlayTimeTrackingSystem : EntitySystem
             return true;
 
         var playTimes = GetPlayTimesIfEnabled(player);
-        var profilesForCheck = GetProfilesForJobChecks(player.UserId, job);
-        return profilesForCheck.Any(profile => JobRequirements.TryRequirementsMet(jobProto, playTimes, out _, EntityManager, _prototypes, profile));
+        return HasEligibleJobProfile(GetProfilesForRoleChecks(player.UserId), jobProto, playTimes); // QB
     }
 
     public bool IsAllowed(ICommonSession player, ProtoId<AntagPrototype> antag)
@@ -322,10 +303,10 @@ public sealed class PlayTimeTrackingSystem : EntitySystem
 
         var playTimes = GetPlayTimesIfEnabled(player);
 
+        var profiles = GetProfilesForRoleChecks(player.UserId); // QB
         foreach (var job in _prototypes.EnumeratePrototypes<JobPrototype>())
         {
-            var profilesForCheck = GetProfilesForJobChecks(player.UserId, job.ID);
-            if (profilesForCheck.All(profile => !JobRequirements.TryRequirementsMet(job, playTimes, out _, EntityManager, _prototypes, profile)))
+            if (!HasEligibleJobProfile(profiles, job, playTimes)) // QB
                 roles.Add(job.ID);
         }
 
@@ -338,15 +319,10 @@ public sealed class PlayTimeTrackingSystem : EntitySystem
 
         var playTimes = GetPlayTimesIfEnabled(player);
 
-        foreach (var job in jobs.ShallowClone())
-        {
-            if(!_prototypes.TryIndex(job, out var jobToRemove))
-                continue;
-            var profilesForCheck = GetProfilesForJobChecks(player.UserId, job);
-            if (profilesForCheck.All(profile =>
-                    !JobRequirements.TryRequirementsMet(jobToRemove, playTimes, out _, EntityManager, _prototypes, profile)))
-                jobs.Remove(job);
-        }
+        // QB - Keep unknown prototypes and retain the order of permitted jobs.
+        var profiles = GetProfilesForRoleChecks(userId);
+        jobs.RemoveAll(job => _prototypes.TryIndex(job, out var prototype) &&
+                              !HasEligibleJobProfile(profiles, prototype, playTimes));
     }
 
     public void PlayerRolesChanged(ICommonSession player)

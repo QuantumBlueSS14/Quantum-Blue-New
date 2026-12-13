@@ -27,7 +27,7 @@ public sealed partial class RoleTimeRequirement : JobRequirement
     public override bool Check(IEntityManager entManager,
         IPrototypeManager protoManager,
         HumanoidCharacterProfile? profile,
-        IReadOnlyDictionary<string, TimeSpan>? playTimes, // Funky edit, nullable
+        IReadOnlyDictionary<string, TimeSpan>? playTimes, //Funky edit, nullable
         [NotNullWhen(false)] out FormattedMessage? reason)
     {
         reason = new FormattedMessage();
