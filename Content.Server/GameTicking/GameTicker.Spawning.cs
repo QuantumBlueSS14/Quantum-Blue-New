@@ -272,6 +272,19 @@ namespace Content.Server.GameTicking
                 return;
             }
 
+            // QB start - Deathmatch owns spawning and does not require an available station job.
+            if (IsGameRuleActive<Rules.Components.DeathMatchRuleComponent>())
+            {
+                var deathMatchSpawn = new PlayerBeforeSpawnEvent(player, character, jobId, lateJoin, station);
+                RaiseLocalEvent(deathMatchSpawn);
+                if (deathMatchSpawn.Handled)
+                    PlayerJoinGame(player, silent);
+                else
+                    _chatManager.DispatchServerMessage(player, Loc.GetString("game-ticker-deathmatch-no-character"));
+                return;
+            }
+            // QB end
+
             var playerPreferences = _preferencesManager.GetPreferences(player.UserId);
             var spawnEventProfile = character
                                     ?? playerPreferences.SelectedCharacter as HumanoidCharacterProfile

@@ -74,32 +74,24 @@ public abstract class SharedHumanoidAppearanceSystem : EntitySystem
         var root = yamlStream.Documents[0].RootNode;
         var export = _serManager.Read<HumanoidProfileExport>(root.ToDataNode(), notNullableOverride: true);
 
-        switch (export.Version)
+        //Funky #1290 - Version 1 stored job priorities on each character.
+        // QB start - Some exports omit the old map or already contain the MCQ job set.
+        if (export.Version == 1 && root["profile"] is YamlMappingNode data &&
+            data.Children.TryGetValue(new YamlScalarNode("_jobPriorities"), out var oldJobs) &&
+            oldJobs is YamlMappingNode jobPriorities)
         {
-            // Converting version 1 profile to version 2
-            // In Version 1, characters had job priorities -- so each job had priorities ranging from Never to High.
-            // A dictionary represented these priorities, the keys being the job ID, and the value being the priority.
-            // If a job was not represented in the dictionary, it was assumed to be Never.
-            // In Version 2, job priorities are now a job "preference", each job is just "yes" or "no".
-            // These preferences are represented as a hash set of jobs selected as "yes"
-            // Jobs not represented in the hash set are assumed to be "no".
-            case 1:
-                // Pull out the old job priorities dictionary
-                var jobPriorities = root["profile"]["_jobPriorities"] as YamlMappingNode ?? new YamlMappingNode();
-                var jobPreferences = new HashSet<ProtoId<JobPrototype>>();
-                foreach (var (job, prio) in jobPriorities)
-                {
-                    if (!_proto.TryIndex<JobPrototype>(job.AsString(), out var jobProto))
-                        continue;
-                    // If a job isn't set to "never", we add it to the hash set as an enabled job preference
-                    if (prio.AsEnum<JobPriority>() != JobPriority.Never)
-                        jobPreferences.Add(jobProto);
-                }
+            var jobPreferences = new HashSet<ProtoId<JobPrototype>>();
+            foreach (var (job, priority) in jobPriorities)
+            {
+                if (job is YamlScalarNode { Value: { } id } && _proto.HasIndex<JobPrototype>(id) &&
+                    priority is YamlScalarNode value && Enum.TryParse<JobPriority>(value.Value, true, out var parsed) &&
+                    parsed is JobPriority.Low or JobPriority.Medium or JobPriority.High)
+                    jobPreferences.Add(id);
+            }
 
-                // Tack on the new job preferences and proceed normally.
-                export.Profile = export.Profile.WithJobPreferences(jobPreferences);
-                break;
+            export.Profile = export.Profile.WithJobPreferences(jobPreferences);
         }
+        // QB end
 
         var profile = export.Profile;
         var collection = IoCManager.Instance;

@@ -39,6 +39,8 @@ latejoin-arrival-announcement-special = {$job} {$character} on deck!
 # Funky #1808 - w.xyz()
 latejoin-arrival-announcement-ai = Station AI "{$character}" loaded and running.
 latejoin-arrival-sender = Station
+# QB
+game-ticker-deathmatch-no-character = Enable a character before joining Deathmatch.
 latejoin-arrivals-direction = A shuttle transferring you to your station will arrive shortly.
 latejoin-arrivals-direction-time = A shuttle transferring you to your station will arrive in {$time}.
 latejoin-arrivals-dumped-from-shuttle = A mysterious force prevents you from leaving with the arrivals shuttle.
