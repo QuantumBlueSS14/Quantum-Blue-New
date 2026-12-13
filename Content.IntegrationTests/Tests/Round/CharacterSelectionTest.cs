@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+//Funky #1421 - Quantum-cross
 using System.Collections.Generic;
 using System.Linq;
 using Content.Client.Lobby;
@@ -15,7 +16,6 @@ using Content.Shared.Preferences;
 using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
-using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests.Round;
 
@@ -67,9 +67,10 @@ public sealed class CharacterSelectionTest
   minPlayers: 0
   stations:
     Empty:
-      mapNameTemplate: {Map}
       stationProto: StandardNanotrasenStation
       components:
+        - type: StationNameSetup # QB
+          mapNameTemplate: {Map}
         - type: StationJobs
           availableJobs:
             Captain: [ 1, 1 ]
@@ -84,26 +85,33 @@ public sealed class CharacterSelectionTest
     private static readonly ProtoId<JobPrototype> Clown = "Clown";
     private static readonly ProtoId<AntagPrototype> Traitor = "Traitor";
 
+    // QB - Keep slot identity visible even if two profiles request the same jobs.
+    private static readonly string[] Names =
+        ["Ada Stone", "Ben Gray", "Cara Bell", "Dan Lee", "Eva Hill", "Finn Hall", "Gia Reed"];
+
     // helper structs for test case definition readability
     public sealed class TestCharacter
     {
-        public List<ProtoId<JobPrototype>> Jobs;
+        public required List<ProtoId<JobPrototype>> Jobs; // QB
         public bool IsTraitor;
         public bool ExpectToSpawn;
         public bool Enabled = true;
 
         public HumanoidCharacterProfile ToProfile()
         {
-            return HumanoidCharacterProfile.Random()
-                .AsEnabled(Enabled)
+            // QB - Use an adult human so species and age requirements do not affect slot selection.
+            var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human")
+                .WithAge(40)
                 .WithJobPreferences(Jobs)
                 .WithAntagPreferences(IsTraitor ? [Traitor] : []);
+            profile.Enabled = Enabled; // QB
+            return profile; // QB
         }
     }
 
     public sealed class SelectionTestData
     {
-        public string Description;
+        public required string Description; // QB
         public ProtoId<JobPrototype>? HighPrioJob;
         public List<ProtoId<JobPrototype>> MediumPrioJobs = [];
         public List<ProtoId<JobPrototype>> LowPrioJobs = [];
@@ -127,9 +135,9 @@ public sealed class CharacterSelectionTest
             };
         }
 
-        public TestCaseData ToTestCaseData()
+        public TestCaseData ToTestCaseData(string order = "original") // QB
         {
-            return new TestCaseData(this).SetArgDisplayNames(Description);
+            return new TestCaseData(this).SetName($"SelectionTest({Description}, {order})"); // QB
         }
 
         public Dictionary<ProtoId<JobPrototype>, JobPriority> MakeJobPrioDict()
@@ -309,20 +317,20 @@ public sealed class CharacterSelectionTest
             // (the rng seed is set in SelectionTest())
             if (testCase.Characters.Count > 1)
             {
-                var reversedCharacters = testCase.Characters.ShallowClone();
+                var reversedCharacters = testCase.Characters.ToList(); // QB
                 reversedCharacters.Reverse();
-                yield return testCase.WithCharacters(reversedCharacters).ToTestCaseData();
+                yield return testCase.WithCharacters(reversedCharacters).ToTestCaseData("reversed"); // QB
             }
 
             if (testCase.Characters.Count > 2)
             {
-                var rotatedCharacters = testCase.Characters.ShallowClone();
+                var rotatedCharacters = testCase.Characters.ToList(); // QB
                 for (var i = 1; i < testCase.Characters.Count; i++)
                 {
                     var movingCharacter = rotatedCharacters[0];
                     rotatedCharacters.RemoveAt(0);
                     rotatedCharacters.Add(movingCharacter);
-                    yield return testCase.WithCharacters(rotatedCharacters).ToTestCaseData();
+                    yield return testCase.WithCharacters(rotatedCharacters).ToTestCaseData($"rotation {i}"); // QB
                 }
             }
         }
@@ -339,6 +347,7 @@ public sealed class CharacterSelectionTest
             InLobby = true,
         });
         pair.Server.CfgMan.SetCVar(CCVars.GameMap, Map);
+        pair.Server.CfgMan.SetCVar(CCVars.GameRoleTimers, false); // QB - Ignore playtime requirements.
 
         var ticker = pair.Server.System<GameTicker>();
 
@@ -346,30 +355,29 @@ public sealed class CharacterSelectionTest
 
         var cPref = pair.Client.ResolveDependency<IClientPreferencesManager>();
 
-        if(data.SetSeed is not null)
+        if (data.SetSeed is not null)
         {
             pair.Server.ResolveDependency<IRobustRandom>().SetSeed(data.SetSeed.Value);
         }
 
         await pair.ReallyBeIdle();
 
-        HumanoidCharacterProfile expectedCharacterProfile = null;
+        var original = cPref.Preferences!.Characters[0]; // QB
+        HumanoidCharacterProfile? expectedCharacterProfile = null; // QB
 
         await pair.Client.WaitAssertion(() =>
         {
-            foreach (var character in data.Characters)
+            // QB - Give otherwise identical characters distinct names and reuse the initial slot.
+            for (var slot = 0; slot < data.Characters.Count; slot++)
             {
-                var profile = character.ToProfile();
-                cPref.CreateCharacter(profile);
+                var character = data.Characters[slot];
+                var profile = character.ToProfile().WithName(Names[slot]);
+                cPref.UpdateCharacter(profile, slot); // QB
                 if (character.ExpectToSpawn)
                 {
                     expectedCharacterProfile = profile;
                 }
             }
-
-            // delete initial default character now that there are other character(s) so it won't
-            // just be immediately re-created
-            cPref.DeleteCharacter(0);
 
             cPref.UpdateJobPriorities(data.MakeJobPrioDict());
         });
@@ -389,25 +397,28 @@ public sealed class CharacterSelectionTest
         else
         {
             Assert.That(ticker.PlayerGameStatuses[pair.Client.User!.Value], Is.EqualTo(PlayerGameStatus.JoinedGame));
-            pair.AssertJob(data.ExpectedJob.ToString(), pair.Player!);
+            // QB - The rule is delayed. At this point only the preselection should exist.
+            pair.AssertJob(data.ExpectedJob!.Value, pair.Player!);
             var antagSystem = pair.Server.System<AntagSelectionSystem>();
-            var antags = antagSystem.GetPreSelectedAntagDefinitions(pair.Player);
+            var antags = antagSystem.GetPreSelectedAntagDefinitions(pair.Player!); // QB
             if (data.ExpectTraitor)
             {
                 Assert.That(antags.Count, Is.EqualTo(1));
-                Assert.That(antags.First().MindRoles.Count, Is.EqualTo(1));
-                Assert.That(antags.First().MindRoles.First(), Is.EqualTo("MindRoleTraitor"));
+                Assert.That(antags.Single().MindRoles, Has.Count.EqualTo(1)); // QB
+                Assert.That(antags.Single().MindRoles!.Single().ToString(), Is.EqualTo("MindRoleTraitor")); // QB
             }
             else
             {
                 Assert.That(antags.Count, Is.EqualTo(0));
             }
             var humanoidAppearanceSystem = pair.Server.System<HumanoidAppearanceSystem>();
-            var spawnedProfile = humanoidAppearanceSystem.GetBaseProfile(pair.Player!.AttachedEntity.Value);
-            Assert.That(spawnedProfile.MemberwiseEquals(expectedCharacterProfile), Is.True);
+            var spawnedProfile = humanoidAppearanceSystem.GetBaseProfile(pair.Player!.AttachedEntity!.Value);
+            Assert.That(spawnedProfile?.MemberwiseEquals(expectedCharacterProfile), Is.True); // QB
         }
 
         await pair.Server.WaitPost(() => ticker.RestartRound());
+        await pair.Client.WaitPost(() => cPref.UpdateCharacter(original, 0)); // QB - Restore the pooled slot.
+        await pair.ReallyBeIdle(); // QB
         await pair.CleanReturnAsync();
     }
 
@@ -428,6 +439,7 @@ public sealed class CharacterSelectionTest
             InLobby = true,
         });
         pair.Server.CfgMan.SetCVar(CCVars.GameMap, Map);
+        pair.Server.CfgMan.SetCVar(CCVars.GameRoleTimers, false); // QB - Ignore playtime requirements.
 
         var ticker = pair.Server.System<GameTicker>();
 
@@ -437,17 +449,23 @@ public sealed class CharacterSelectionTest
 
         await pair.ReallyBeIdle();
 
+        var original = cPref.Preferences!.Characters[0]; // QB
         await pair.Client.WaitAssertion(() =>
         {
-            cPref.UpdateJobPriorities( new()
+            // QB start - Replace the default slot and enable exactly the four profiles under test.
+            List<ProtoId<JobPrototype>>[] jobs = [[Passenger], [Passenger], [Passenger, Mime], [Mime]];
+            for (var slot = 0; slot < jobs.Length; slot++)
+            {
+                var character = new TestCharacter { Jobs = jobs[slot] };
+                cPref.UpdateCharacter(character.ToProfile().WithName(Names[slot]), slot);
+            }
+
+            cPref.UpdateJobPriorities(new()
             {
                 { Passenger, JobPriority.Medium },
                 { Mime, JobPriority.Medium },
             });
-            cPref.CreateCharacter(HumanoidCharacterProfile.Random().AsEnabled().WithJobPreferences([Passenger]));
-            cPref.CreateCharacter(HumanoidCharacterProfile.Random().AsEnabled().WithJobPreferences([Passenger]));
-            cPref.CreateCharacter(HumanoidCharacterProfile.Random().AsEnabled().WithJobPreferences([Passenger, Mime]));
-            cPref.CreateCharacter(HumanoidCharacterProfile.Random().AsEnabled().WithJobPreferences([Mime]));
+            // QB end
         });
 
         HashSet<int> selectedCharacterSlots = new();
@@ -465,21 +483,24 @@ public sealed class CharacterSelectionTest
             await pair.RunTicksSync(30);
 
             Assert.That(ticker.PlayerGameStatuses[pair.Client.User!.Value], Is.EqualTo(PlayerGameStatus.JoinedGame));
-            var baseProfile = humanoidAppearanceSystem.GetBaseProfile(pair.Player!.AttachedEntity.Value);
-            var foundSlot = cPref.Preferences.Characters.FirstOrNull(kvp => kvp.Value.MemberwiseEquals(baseProfile))?.Key;
-
-            Assert.That(foundSlot, Is.Not.Null);
-            selectedCharacterSlots.Add(foundSlot.Value);
+            var baseProfile = humanoidAppearanceSystem.GetBaseProfile(pair.Player!.AttachedEntity!.Value);
+            // QB - Match by the unique name so loadout initialization cannot affect slot identity.
+            Assert.That(baseProfile, Is.Not.Null);
+            var foundSlot = Array.IndexOf(Names, baseProfile!.Name);
+            Assert.That(foundSlot, Is.InRange(0, 3));
+            selectedCharacterSlots.Add(foundSlot);
 
             await pair.Server.WaitPost(() => ticker.RestartRound());
 
-            if (selectedCharacterSlots.Count == cPref.Preferences.Characters.Count)
+            if (selectedCharacterSlots.Count == 4)
             {
                 break;
             }
         }
-        Assert.That(selectedCharacterSlots, Has.Count.EqualTo(cPref.Preferences.Characters.Count));
+        Assert.That(selectedCharacterSlots, Has.Count.EqualTo(4));
 
+        await pair.Client.WaitPost(() => cPref.UpdateCharacter(original, 0)); // QB - Restore the pooled slot.
+        await pair.ReallyBeIdle(); // QB
         await pair.CleanReturnAsync();
     }
 

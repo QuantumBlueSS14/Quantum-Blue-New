@@ -726,28 +726,20 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         if (!def.AllowNonHumans && !HasComp<HumanoidAppearanceComponent>(entity))
             return false;
 
-        // Ensure that the current selected profile has relevant antag preferences set, if this is a late join this
-        // hasn't necessarily been checked yet. QB Comment out, see below for reimplimentation
-        // if (_playerManager.TryGetSessionByEntity(entity.Value, out var session)
-        //     && _pref.TryGetCachedPreferences(session.UserId, out var preferences)
-        //     && preferences.SelectedCharacter is HumanoidCharacterProfile selectedProfile)
-        // {
-        //     if (!def.PrefRoles.ToHashSet().Overlaps(selectedProfile.AntagPreferences) &&
-        //         !def.FallbackRoles.ToHashSet().Overlaps(selectedProfile.AntagPreferences))
-        //         return false;
-        // }
-
-        if (_playerManager.TryGetSessionByEntity(entity.Value, out var session) // QB method rewrite
-            && _pref.TryGetCachedPreferences(session.UserId, out var preferences))
+        // QB - A spawned character must opt in, even if another lobby slot qualifies.
+        if (_playerManager.TryGetSessionByEntity(entity.Value, out var session))
         {
-            var hasAntagPreference = preferences.Characters.Values
-                .OfType<HumanoidCharacterProfile>()
-                .Any(profile =>
-                    profile.Enabled &&
-                    (def.PrefRoles.Any(profile.AntagPreferences.Contains) ||
-                    def.FallbackRoles.Any(profile.AntagPreferences.Contains)));
-
-            if (!hasAntagPreference)
+            if (TryComp<HumanoidAppearanceComponent>(entity.Value, out var body) &&
+                body.BaseProfile is { } profile)
+            {
+                if (!def.PrefRoles.Any(profile.AntagPreferences.Contains) &&
+                    !def.FallbackRoles.Any(profile.AntagPreferences.Contains))
+                    return false;
+            }
+            else if (_pref.TryGetCachedPreferences(session.UserId, out var preferences) &&
+                     !preferences.Characters.Values.OfType<HumanoidCharacterProfile>().Any(candidate =>
+                         candidate.Enabled && (def.PrefRoles.Any(candidate.AntagPreferences.Contains) ||
+                                               def.FallbackRoles.Any(candidate.AntagPreferences.Contains))))
                 return false;
         }
 
