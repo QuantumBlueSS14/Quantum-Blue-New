@@ -58,7 +58,7 @@
     components:
     - SlasherMindRole
     - GoobChangelingRole
-    - NukeopsRole #To do - split
+    - NukeopsRole # QB - Applies to all nuclear operative roles.
 
 - type: trait
   id: ImperfectCloneAccents
@@ -103,7 +103,7 @@
     components:
     - SlasherMindRole
     - GoobChangelingRole
-    - NukeopsRole #To do - split 
+    - NukeopsRole # QB - Applies to all nuclear operative roles.
 
 - type: trait
   id: RandomCharacter

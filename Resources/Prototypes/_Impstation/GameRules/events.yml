@@ -68,14 +68,7 @@
         # sound: /Audio/Misc/ninja_greeting.ogg
       mindRoles:
       - MindRoleBountyHunter
-      # components: QB comment out
-      # - type: RandomMetadata 
-      #   nameSegments:
-      #   - NamesBountyHunterTitle
-      #   - NamesBountyHunter
-      #   nameFormat: name-format-bounty-hunter
-      # - type: RandomHumanoidAppearance
-      #   randomizeName: false
+      # QB - Preserve the chosen bounty hunter profile's name and appearance.
 
 #vrex
 - type: entity

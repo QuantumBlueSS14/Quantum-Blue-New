@@ -72,7 +72,7 @@ using Content.Shared.NPC.Systems; // imp
 using Robust.Shared.Configuration; //imp
 using Robust.Shared.Network; // imp
 
-// Funky rewrite
+//Funky rewrite
 
 namespace Content.Server.Antag;
 
@@ -119,6 +119,7 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         SubscribeLocalEvent<RulePlayerSpawningEvent>(OnPlayerSpawning);
         SubscribeLocalEvent<RulePlayerJobsAssignedEvent>(OnJobsAssigned);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnSpawnComplete);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _spawnProfiles.Clear()); // QB
     }
 
     private void OnTakeGhostRole(Entity<GhostRoleAntagSpawnerComponent> ent, ref TakeGhostRoleEvent args)
@@ -208,6 +209,7 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
             }
         }
     }
+
 
     private void OnSpawnComplete(PlayerSpawnCompleteEvent args)
     {
@@ -525,9 +527,12 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
 
         if (!antagEnt.HasValue)
         {
-            //var getEntEv = new AntagSelectEntityEvent(session, ent, def.PrefRoles);
-            // QB edit: include fallback roles in the event
-            var getEntEv = new AntagSelectEntityEvent(session, ent, def.PrefRoles, def.FallbackRoles);
+            // QB start - Manual ghost role claims can use the selected character as a fallback.
+            var getEntEv = new AntagSelectEntityEvent(session, ent, def.PrefRoles, def.FallbackRoles)
+            {
+                AllowSelectedProfile = ignoreSpawner,
+            };
+            // QB end
 
             RaiseLocalEvent(ent, ref getEntEv, true);
             antagEnt = getEntEv.Entity;
@@ -726,22 +731,8 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         if (!def.AllowNonHumans && !HasComp<HumanoidAppearanceComponent>(entity))
             return false;
 
-        // QB - A spawned character must opt in, even if another lobby slot qualifies.
-        if (_playerManager.TryGetSessionByEntity(entity.Value, out var session))
-        {
-            if (TryComp<HumanoidAppearanceComponent>(entity.Value, out var body) &&
-                body.BaseProfile is { } profile)
-            {
-                if (!def.PrefRoles.Any(profile.AntagPreferences.Contains) &&
-                    !def.FallbackRoles.Any(profile.AntagPreferences.Contains))
-                    return false;
-            }
-            else if (_pref.TryGetCachedPreferences(session.UserId, out var preferences) &&
-                     !preferences.Characters.Values.OfType<HumanoidCharacterProfile>().Any(candidate =>
-                         candidate.Enabled && (def.PrefRoles.Any(candidate.AntagPreferences.Contains) ||
-                                               def.FallbackRoles.Any(candidate.AntagPreferences.Contains))))
-                return false;
-        }
+        if (!CanAssignToCharacter(entity.Value, def)) // QB - Check the character in play.
+            return false;
 
         if (def.Whitelist != null)
         {
@@ -782,7 +773,7 @@ public record struct AntagSelectEntityEvent( //QB Method rewrite
     public readonly ICommonSession? Session = Session;
 
     /// <summary>
-    /// Preferred antagonist roles associated with this entity. 
+    /// Preferred antagonist roles associated with this entity.
     /// Used by AntagMultipleRoleSpawnerComponent.
     /// </summary>
     public readonly List<ProtoId<AntagPrototype>> AntagRoles = AntagRoles;
@@ -791,6 +782,7 @@ public record struct AntagSelectEntityEvent( //QB Method rewrite
     /// Fallback antagonist roles associated with this entity.
     /// </summary>
     public readonly List<ProtoId<AntagPrototype>> FallbackRoles = FallbackRoles;
+    public bool AllowSelectedProfile; // QB
 
     public bool Handled => Entity != null;
 

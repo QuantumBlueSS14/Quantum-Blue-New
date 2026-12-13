@@ -20,7 +20,7 @@
     components:
     - SlasherMindRole
     - GoobChangelingRole
-    - NukeopsRole #To do - split
+    - NukeopsRole # QB - Applies to all nuclear operative roles.
 
 - type: trait
   id: PoorVision
@@ -72,7 +72,7 @@
     components:
     - SlasherMindRole
     - GoobChangelingRole
-    - NukeopsRole #To do - split
+    - NukeopsRole # QB - Applies to all nuclear operative roles.
 
 - type: trait
   id: Monochromacy
@@ -160,4 +160,4 @@
   mindRoleBlacklist: #QB Add
     components:
     - SlasherMindRole
-    - NukeopsRole #To do - split
+    - NukeopsRole # QB - Applies to all nuclear operative roles.
