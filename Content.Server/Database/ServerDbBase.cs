@@ -40,7 +40,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-// Funky rewrite. If you don't know what you're doing in here, turn back.
+//Funky rewrite
 
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
@@ -68,12 +68,12 @@ using Robust.Shared.Enums;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
-using Content.Server._CD.Records; // QB - Character Records
-using Content.Shared._CD.Records; // QB - Character Records
+using Content.Server._CD.Records; // CD - Character Records
+using Content.Shared._CD.Records; // CD - Character Records
 
 namespace Content.Server.Database
 {
-    public abstract class ServerDbBase
+    public abstract partial class ServerDbBase //Funky
     {
         private readonly ISawmill _opsLog;
 
@@ -97,10 +97,11 @@ namespace Content.Server.Database
                 .Include(p => p.Profiles).ThenInclude(h => h.Jobs)
                 .Include(p => p.Profiles).ThenInclude(h => h.Antags)
                 .Include(p => p.Profiles).ThenInclude(h => h.Traits)
-                // Begin QB - Character Records
+                // Begin CD - Character Records
                 .Include(p => p.Profiles)
                     .ThenInclude(h => h.CDProfile)
-                // End QB - Character Records
+                    .ThenInclude(cd => cd != null ? cd.CharacterRecordEntries : null) // QB edit
+                // End CD - Character Records
                 .Include(p => p.Profiles)
                     .ThenInclude(h => h.Loadouts)
                     .ThenInclude(l => l.Groups)
@@ -121,7 +122,10 @@ namespace Content.Server.Database
 
             var jobPreferences = prefs.JobPreferences.ToDictionary(j => new ProtoId<JobPrototype>(j.JobName), j => (JobPriority) j.Priority);
 
-            return new PlayerPreferences(profiles, prefs.SelectedCharacterSlot, Color.FromHex(prefs.AdminOOCColor), jobPreferences);
+            // QB start - Keep construction favorites alongside global job priorities.
+            var favorites = prefs.ConstructionFavorites.Select(id => new ProtoId<ConstructionPrototype>(id)).ToList();
+            return new PlayerPreferences(profiles, prefs.SelectedCharacterSlot, Color.FromHex(prefs.AdminOOCColor), jobPreferences, favorites);
+            // QB end
         }
 
         public async Task SaveSelectedCharacterIndexAsync(NetUserId userId, int index)
@@ -151,7 +155,10 @@ namespace Content.Server.Database
             }
 
             var oldProfile = db.DbContext.Profile
-                .Include(p => p.CDProfile) // QB - Character Records
+                // Begin CD - Character Records
+                .Include(p => p.CDProfile)
+                    .ThenInclude(cd => cd != null ? cd.CharacterRecordEntries : null) // QB edit
+                // End CD - Character Records
                 .Include(p => p.Preference)
                 .Where(p => p.Preference.UserId == userId.UserId)
                 .Include(p => p.Jobs)
@@ -173,29 +180,6 @@ namespace Content.Server.Database
 
                 prefs.Profiles.Add(newProfile);
             }
-
-            await db.DbContext.SaveChangesAsync();
-        }
-
-        public async Task SaveJobPrioritiesAsync(NetUserId userId, Dictionary<ProtoId<JobPrototype>, JobPriority> newJobPriorities)
-        {
-            await using var db = await GetDb();
-
-            var oldPref = db.DbContext.Preference
-                .Include(p => p.JobPreferences)
-                .Single(p => p.UserId == userId.UserId);
-
-            var newPrefs = new List<JobPreference>();
-            foreach (var (job, priority) in newJobPriorities)
-            {
-                var newPref = new JobPreference
-                {
-                    JobName = job,
-                    Priority = (DbJobPriority)priority,
-                };
-                newPrefs.Add(newPref);
-            }
-            oldPref.JobPreferences = newPrefs;
 
             await db.DbContext.SaveChangesAsync();
         }
@@ -325,11 +309,11 @@ namespace Content.Server.Database
                 }
             }
 
-            // Begin QB - Character Records
+            // Begin CD - Character Records
             var cdRecords = profile.CDProfile?.CharacterRecords != null
                 ? RecordsSerialization.Deserialize(profile.CDProfile.CharacterRecords, profile.CDProfile.CharacterRecordEntries)
                 : PlayerProvidedCharacterRecords.DefaultRecords();
-            // End QB - Character Records
+            // End CD - Character Records
             var loadouts = new Dictionary<string, RoleLoadout>();
 
             foreach (var role in profile.Loadouts)
@@ -379,7 +363,7 @@ namespace Content.Server.Database
                 traits.ToHashSet(),
                 loadouts,
                 profile.Enabled,
-                cdRecords // QB - Character Records
+                cdRecords // CD - Character Records
             );
         }
 
@@ -430,11 +414,18 @@ namespace Content.Server.Database
                         .Select(t => new Trait { TraitName = t })
             );
 
-            // Begin QB - Character Records
+            // Begin CD - Character Records
             profile.CDProfile ??= new CDModel.CDProfile();
             // There are JsonIgnore annotations to ensure that entries are not stored as JSON.
             profile.CDProfile.CharacterRecords = JsonSerializer.SerializeToDocument(humanoid.CDCharacterRecords ?? PlayerProvidedCharacterRecords.DefaultRecords());
-            // End QB - Character Records
+            // Begin QB edit - Restore record entries when saving a character slot.
+            if (humanoid.CDCharacterRecords != null)
+            {
+                profile.CDProfile.CharacterRecordEntries.Clear();
+                profile.CDProfile.CharacterRecordEntries.AddRange(RecordsSerialization.GetEntries(humanoid.CDCharacterRecords));
+            }
+            // End QB edit
+            // End CD - Character Records
 
             profile.Loadouts.Clear();
 
@@ -1928,13 +1919,26 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
 
         #region Notifier Settings
 
-        public async Task SavePlayerNotifierSettingsAsync(NetUserId userId, PlayerNotifierSettings notifierSettings)
+        public async Task SavePlayerNotifierSettingsAsync(NetUserId userId, PlayerNotifierSettings? notifierSettings) // QB
         {
             await using var db = await GetDb();
 
             var currentNotifierData = await db.DbContext.NotifierData
                 .AsSplitQuery()
                 .SingleOrDefaultAsync(p => p.UserId == userId.UserId);
+
+            // QB start - A null update resets the player's notifier settings.
+            if (notifierSettings is null)
+            {
+                if (currentNotifierData is not null)
+                {
+                    db.DbContext.NotifierData.Remove(currentNotifierData);
+                    await db.DbContext.SaveChangesAsync();
+                }
+
+                return;
+            }
+            // QB end
 
             if (currentNotifierData == null)
             {

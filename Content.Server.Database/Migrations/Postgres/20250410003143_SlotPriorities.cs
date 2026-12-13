@@ -16,10 +16,6 @@ namespace Content.Server.Database.Migrations.Postgres
                 name: "IX_job_one_high_priority",
                 table: "job");
 
-            migrationBuilder.DropColumn(
-                name: "priority",
-                table: "job");
-
             migrationBuilder.AddColumn<bool>(
                 name: "enabled",
                 table: "profile",
@@ -48,6 +44,14 @@ namespace Content.Server.Database.Migrations.Postgres
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            // QB start - Copy the selected slot before dropping the per-character priorities.
+            migrationBuilder.Sql(SlotPrioritiesData.SelectProfile);
+            migrationBuilder.Sql(SlotPrioritiesData.CopyToAccount);
+            migrationBuilder.DropColumn(
+                name: "priority",
+                table: "job");
+            // QB end
+
             migrationBuilder.CreateIndex(
                 name: "IX_job_one_high_priority",
                 table: "job_preference",
@@ -64,19 +68,22 @@ namespace Content.Server.Database.Migrations.Postgres
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "job_preference");
-
-            migrationBuilder.DropColumn(
-                name: "enabled",
-                table: "profile");
-
             migrationBuilder.AddColumn<int>(
                 name: "priority",
                 table: "job",
                 type: "integer",
                 nullable: false,
                 defaultValue: 0);
+
+            // QB start - Restore matching priorities before removing the account table.
+            migrationBuilder.Sql(SlotPrioritiesData.CopyToProfiles);
+            migrationBuilder.DropTable(
+                name: "job_preference");
+
+            migrationBuilder.DropColumn(
+                name: "enabled",
+                table: "profile");
+            // QB end
 
             migrationBuilder.CreateIndex(
                 name: "IX_job_one_high_priority",

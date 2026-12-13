@@ -42,7 +42,7 @@ namespace Content.Server.Database
 
         Task SaveCharacterSlotAsync(NetUserId userId, ICharacterProfile? profile, int slot);
 
-        Task SaveJobPrioritiesAsync(NetUserId userId, Dictionary<ProtoId<JobPrototype>, JobPriority> newJobPriorities); // Funky add
+        Task SaveJobPrioritiesAsync(NetUserId userId, Dictionary<ProtoId<JobPrototype>, JobPriority> newJobPriorities); //Funky add
 
         Task SaveAdminOOCColorAsync(NetUserId userId, Color color);
 
@@ -369,7 +369,7 @@ namespace Content.Server.Database
 
         #region Notifier Settings
 
-        Task SavePlayerNotifierSettingsAsync(NetUserId userId, PlayerNotifierSettings notifierSettings);
+        Task SavePlayerNotifierSettingsAsync(NetUserId userId, PlayerNotifierSettings? notifierSettings); // QB
         Task<PlayerNotifierSettings> GetPlayerNotifierSettingsAsync(NetUserId userId);
 
         #endregion
@@ -490,12 +490,12 @@ namespace Content.Server.Database
             return RunDbCommand(() => _db.SaveCharacterSlotAsync(userId, profile, slot));
         }
 
-        public Task SaveJobPrioritiesAsync(NetUserId userId, // Funky add start
+        public Task SaveJobPrioritiesAsync(NetUserId userId, //Funky add start
             Dictionary<ProtoId<JobPrototype>, JobPriority> newJobPriorities)
         {
             DbWriteOpsMetric.Inc();
             return RunDbCommand(() => _db.SaveJobPrioritiesAsync(userId, newJobPriorities));
-        } // Funky add end
+        } //Funky add end
 
 
         public Task DeleteSlotAndSetSelectedIndex(NetUserId userId, int deleteSlot, int newSlot)
@@ -1089,7 +1089,7 @@ namespace Content.Server.Database
             return RunDbCommand(() => _db.SendNotification(notification));
         }
 
-        public Task SavePlayerNotifierSettingsAsync(NetUserId userId, PlayerNotifierSettings notifierSettings)
+        public Task SavePlayerNotifierSettingsAsync(NetUserId userId, PlayerNotifierSettings? notifierSettings) // QB
         {
             DbWriteOpsMetric.Inc();
             return RunDbCommand(() => _db.SavePlayerNotifierSettingsAsync(userId, notifierSettings));
