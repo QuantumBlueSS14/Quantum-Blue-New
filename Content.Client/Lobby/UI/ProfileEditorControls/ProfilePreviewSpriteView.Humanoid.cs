@@ -1,4 +1,8 @@
-// Funky Add
+// SPDX-FileCopyrightText: 2025 Quantum-cross <7065792+Quantum-cross@users.noreply.github.com>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//Funky Add
 using Content.Client.Humanoid;
 using Content.Client.Lobby;
 using Content.Shared.GameTicking;

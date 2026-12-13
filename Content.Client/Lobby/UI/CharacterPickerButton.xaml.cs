@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2025 Quantum-cross <7065792+Quantum-cross@users.noreply.github.com>
+
 using System.Collections.Generic;
 using System.Numerics;
 using Content.Client.Stylesheets;
@@ -11,7 +13,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.Lobby.UI;
 
-// Funky Rewrite, PLEASE Doublecheck changes, you're more than likely going to select "Keep Current Change" if you have a merge conflict
+//Funky Rewrite
 
 /// <summary>
 /// Holds character data on the side of the setup GUI.

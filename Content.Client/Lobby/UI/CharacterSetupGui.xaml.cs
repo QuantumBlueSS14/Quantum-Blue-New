@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2025 Quantum-cross <7065792+Quantum-cross@users.noreply.github.com>
+
 using Content.Client.Info;
 using Content.Client.Info.PlaytimeStats;
 using Content.Client.Resources;
@@ -13,7 +15,7 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
-// Funky Rewrite, PLEASE Doublecheck changes, you're more than likely going to select "Keep Current Change" if you have a merge conflict
+//Funky Rewrite
 
 namespace Content.Client.Lobby.UI
 {

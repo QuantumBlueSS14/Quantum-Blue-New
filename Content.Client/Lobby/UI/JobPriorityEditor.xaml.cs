@@ -1,4 +1,8 @@
-﻿// Funky add
+﻿// SPDX-FileCopyrightText: 2025 Quantum-cross <7065792+Quantum-cross@users.noreply.github.com>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//Funky add
 using System.Linq;
 using System.Numerics;
 using Content.Client.Lobby.UI.Roles;
@@ -154,7 +158,6 @@ public sealed partial class JobPriorityEditor : BoxContainer
                 {
                     Margin = new Thickness(3f, 3f, 3f, 0f),
                 };
-                // selector.OnOpenGuidebook += OnOpenGuidebook;
 
                 var icon = new TextureRect
                 {
@@ -199,9 +202,6 @@ public sealed partial class JobPriorityEditor : BoxContainer
                         SelectedJobPriorities[jobId] = JobPriority.Medium;
                     }
 
-                    // TODO: Only reload on high change (either to or from).
-                    // ReloadPreview();
-
                     UpdateJobPriorities();
                     OnPriorityChanged?.Invoke(); // QB add
                     SetDirty();
@@ -209,7 +209,6 @@ public sealed partial class JobPriorityEditor : BoxContainer
 
                 _jobPriorities.Add((job.ID, selector));
                 jobContainer.AddChild(selector);
-                // jobContainer.AddChild(loadoutWindowBtn);
                 category.AddChild(jobContainer);
             }
         }
@@ -219,7 +218,7 @@ public sealed partial class JobPriorityEditor : BoxContainer
     }
 
     /// <summary>
-    /// Updates selected job priorities to the profile's.
+    /// Refreshes the selectors from the current job priorities.
     /// </summary>
     private void UpdateJobPriorities()
     {

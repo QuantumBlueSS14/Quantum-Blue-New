@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2025 Quantum-cross <7065792+Quantum-cross@users.noreply.github.com>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using System.Collections.Immutable;
 using System.Linq;
 using System.Numerics;
@@ -11,7 +15,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.Lobby.UI;
 
-// Funky Add, PLEASE Doublecheck changes, you're more than likely going to select "Keep Current Change" if you have a merge conflict
+//Funky Add
 
 public sealed class DraggableJobTarget : Control
 {

@@ -10,10 +10,11 @@
 // SPDX-FileCopyrightText: 2024 Pieter-Jan Briers <pieterjan.briers+git@gmail.com>
 // SPDX-FileCopyrightText: 2024 metalgearsloth <31366439+metalgearsloth@users.noreply.github.com>
 // SPDX-FileCopyrightText: 2025 taydeo <td12233a@gmail.com>
+// SPDX-FileCopyrightText: 2025 Quantum-cross <7065792+Quantum-cross@users.noreply.github.com>
 //
 // SPDX-License-Identifier: MIT
 
-// Funky Rewrite
+//Funky Rewrite
 using System.Linq;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Preferences;
@@ -31,7 +32,7 @@ namespace Content.Client.Lobby
     ///     connection.
     ///     Stores preferences on the server through <see cref="SelectCharacter" /> and <see cref="UpdateCharacter" />.
     /// </summary>
-    public sealed class ClientPreferencesManager : IClientPreferencesManager
+    public sealed partial class ClientPreferencesManager : IClientPreferencesManager //Funky
     {
         [Dependency] private readonly IClientNetManager _netManager = default!;
         [Dependency] private readonly IBaseClient _baseClient = default!;
@@ -71,31 +72,9 @@ namespace Content.Client.Lobby
         public void SelectCharacter(int slot)
         {
             Preferences = new PlayerPreferences(Preferences.Characters, slot, Preferences.AdminOOCColor, Preferences.JobPriorities, Preferences.ConstructionFavorites);
-            // TODO: The server doesn't care about the "selected character" anymore
             var msg = new MsgSelectCharacter
             {
                 SelectedCharacterIndex = slot
-            };
-            _netManager.ClientSendMessage(msg);
-        }
-
-        public void SetCharacterEnable(int slot, bool enable = true)
-        {
-            if (!Preferences.Characters.TryGetValue(slot, out var characterProfile))
-                return;
-            if (characterProfile is not HumanoidCharacterProfile profile)
-                return;
-
-            var characters = new Dictionary<int, ICharacterProfile>(Preferences.Characters)
-            {
-                [slot] = new HumanoidCharacterProfile(profile) {Enabled = enable},
-            };
-            Preferences = new PlayerPreferences(characters, Preferences.SelectedCharacterIndex, Preferences.AdminOOCColor, Preferences.JobPriorities, Preferences.ConstructionFavorites);
-
-            var msg = new MsgSetCharacterEnable
-            {
-                CharacterIndex = slot,
-                EnabledValue = enable,
             };
             _netManager.ClientSendMessage(msg);
         }
@@ -155,20 +134,6 @@ namespace Content.Client.Lobby
             var msg = new MsgUpdateConstructionFavorites
             {
                 Favorites = favorites
-            };
-            _netManager.ClientSendMessage(msg);
-        }
-
-        public void UpdateJobPriorities(Dictionary<ProtoId<JobPrototype>, JobPriority> jobPriorities)
-        {
-            Preferences = new PlayerPreferences(Preferences.Characters,
-                Preferences.SelectedCharacterIndex,
-                Preferences.AdminOOCColor,
-                jobPriorities,
-                Preferences.ConstructionFavorites);
-            var msg = new MsgUpdateJobPriorities
-            {
-                JobPriorities = jobPriorities,
             };
             _netManager.ClientSendMessage(msg);
         }

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2025 Quantum-cross <7065792+Quantum-cross@users.noreply.github.com>
+
 using Content.Client.Audio;
 using Content.Client.GameTicking.Managers;
 using Content.Client.Lobby.UI;
@@ -17,10 +19,10 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Content.Client._Impstation.ReadyManifest; // imp
 
-// Funky Rewrite
+//Funky Rewrite
 namespace Content.Client.Lobby
 {
-    public sealed class LobbyState : Robust.Client.State.State
+    public sealed partial class LobbyState : Robust.Client.State.State //Funky
     {
         [Dependency] private readonly IBaseClient _baseClient = default!;
         [Dependency] private readonly IConfigurationManager _cfg = default!;
@@ -112,19 +114,6 @@ namespace Content.Client.Lobby
             Lobby = null;
         }
 
-        private Control GetReadyButtonTooltip(Control sender)
-        {
-            if (!Lobby!.ReadyButton.ToggleMode)
-                return new Tooltip { Text = Loc.GetString("ui-lobby-ready-button-tooltip-join-state") };
-            if (!_preferences.ServerDataLoaded)
-                return new Tooltip { Text = Loc.GetString("ui-lobby-ready-button-tooltip-not-loaded") };
-            if (!_readyPossibleWithCharacters)
-                return new Tooltip { Text = Loc.GetString("ui-lobby-ready-button-tooltip-no-possible-characters") };
-            if (Lobby.ReadyButton.Pressed)
-                return new Tooltip { Text = Loc.GetString("ui-lobby-ready-button-tooltip-is-ready") };
-            return new Tooltip { Text = Loc.GetString("ui-lobby-ready-button-tooltip-is-not-ready") };
-        }
-
         public void SwitchState(LobbyGui.LobbyGuiState state)
         {
             // Yeah I hate this but LobbyState contains all the badness for now.
@@ -156,13 +145,6 @@ namespace Content.Client.Lobby
         private void OnManifestPressed(BaseButton.ButtonEventArgs args)
         {
             _readyManifest.RequestReadyManifest();
-        }
-
-        //QB add
-        private void OnPrioritiesUpdated()
-        {
-            UpdateReadyAllowed();
-            _userInterfaceManager.GetUIController<LobbyUIController>().ReloadCharacterSetup();
         }
 
         public override void FrameUpdate(FrameEventArgs e)
@@ -336,19 +318,6 @@ namespace Content.Client.Lobby
             }
 
             _consoleHost.ExecuteCommand($"toggleready {newReady}");
-        }
-
-        private void UpdateReadyAllowed()
-        {
-            if (!_preferences.ServerDataLoaded)
-                return;
-
-            _readyPossibleWithCharacters = (_preferences.Preferences?.JobPrioritiesFiltered().Count ?? 0) != 0;
-
-            if (Lobby == null || !Lobby.ReadyButton.ToggleMode)
-                return;
-
-            Lobby.ReadyButton.Disabled = !_readyPossibleWithCharacters;
         }
     }
 }

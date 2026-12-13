@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2025 Quantum-cross <7065792+Quantum-cross@users.noreply.github.com>
+
 using System.Collections.Generic;
 using System.Linq;
 using Content.Client.Guidebook;
@@ -28,9 +30,9 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.Lobby;
 
-// Funky Rewrite
+//Funky Rewrite
 
-public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState>, IOnStateExited<LobbyState>
+public sealed partial class LobbyUIController : UIController, IOnStateEntered<LobbyState>, IOnStateExited<LobbyState> // QB
 {
     [Dependency] private readonly IClientPreferencesManager _preferencesManager = default!;
     [Dependency] private readonly IConfigurationManager _configurationManager = default!;
@@ -312,7 +314,6 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
 
         _characterSetup.SelectCharacter += args =>
         {
-            // TODO: We don't care about the "selected character" anymore
             _preferencesManager.SelectCharacter(args);
             ReloadCharacterSetup();
             OnAnyCharacterOrJobChange?.Invoke();
@@ -366,58 +367,6 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
             var loadout = profile.GetLoadoutOrDefault(LoadoutSystem.GetJobPrototype(job.ID), _playerManager.LocalSession, profile.Species, EntityManager, _prototypeManager);
             GiveDummyLoadout(dummy, loadout);
         }
-    }
-
-    /// <summary>
-    /// Gets the highest priority job for the profile.
-    /// </summary>
-    public JobPrototype GetPreferredJob(HumanoidCharacterProfile profile)
-    {
-        ProtoId<JobPrototype> highPriorityJob = default;
-        if (profile.JobPreferences.Count == 1)
-        {
-            highPriorityJob = profile.JobPreferences.First();
-        }
-        else
-        {
-            var priorities = _preferencesManager.Preferences?.JobPriorities ?? [];
-            foreach (var priority in new List<JobPriority> { JobPriority.High, JobPriority.Medium, JobPriority.Low })
-            {
-                highPriorityJob = profile.JobPreferences.FirstOrDefault(p => priorities.GetValueOrDefault(p) == priority);
-                if (highPriorityJob.Id != null)
-                    break;
-            }
-        }
-
-        // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract (what is resharper smoking?)
-        return _prototypeManager.Index<JobPrototype>(highPriorityJob.Id ?? SharedGameTicker.FallbackOverflowJob);
-    }
-
-    public AntagPrototype? GetPreferredAntag(HumanoidCharacterProfile profile)
-    {
-        foreach (var antag in _prototypeManager.EnumeratePrototypes<AntagPrototype>())
-        {
-            if (!profile.AntagPreferences.Contains(antag.ID))
-                continue;
-
-            return antag;
-        }
-
-        return null;
-    }
-
-    public string? GetPreferredLoadoutName(HumanoidCharacterProfile profile, JobPrototype? jobProto = null)
-    {
-        var job = jobProto ?? GetPreferredJob(profile);
-        var role = LoadoutSystem.GetJobPrototype(job.ID);
-        if (!_prototypeManager.HasIndex<RoleLoadoutPrototype>(role))
-            return null;
-
-        var loadout = profile.GetLoadoutOrDefault(role, _playerManager.LocalSession, profile.Species, EntityManager, _prototypeManager);
-        if (_prototypeManager.TryIndex(loadout.Role, out var roleProto) && roleProto.CanCustomizeName)
-            return loadout.EntityName;
-
-        return null;
     }
 
     public void GiveDummyLoadout(EntityUid uid, RoleLoadout? roleLoadout)
@@ -551,6 +500,7 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         {
             DebugTools.Assert(job != null);
 
+            // QB start - Preview antagonist gear when no regular job was chosen.
             if (job.ID == SharedGameTicker.FallbackOverflowJob &&
                 GetPreferredAntag(humanoid) is { PreviewStartingGear: { } previewGear } antag &&
                 _prototypeManager.TryIndex(previewGear, out var preview))
@@ -558,6 +508,7 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
                 _spawn.EquipStartingGear(dummyEnt, preview);
                 return dummyEnt;
             }
+            // QB end
 
             GiveDummyJobClothes(dummyEnt, humanoid, job);
 

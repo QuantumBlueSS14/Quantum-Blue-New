@@ -64,6 +64,7 @@
 // SPDX-FileCopyrightText: 2025 pa.pecherskij <pa.pecherskij@interfax.ru>
 // SPDX-FileCopyrightText: 2025 slarticodefast <161409025+slarticodefast@users.noreply.github.com>
 // SPDX-FileCopyrightText: 2025 taydeo <td12233a@gmail.com>
+// SPDX-FileCopyrightText: 2025 Quantum-cross <7065792+Quantum-cross@users.noreply.github.com>
 //
 // SPDX-License-Identifier: MIT
 
@@ -1680,7 +1681,7 @@ namespace Content.Client.Lobby.UI
 
             var currentProfile = Profile;
             var randomProfile = HumanoidCharacterProfile.Random();
-            Profile = new HumanoidCharacterProfile(currentProfile) 
+            Profile = new HumanoidCharacterProfile(currentProfile)
             {
                 Name = randomProfile.Name,
                 BorgName = randomProfile.BorgName,
@@ -1703,7 +1704,7 @@ namespace Content.Client.Lobby.UI
                 return;
             }
 
-            Profile = Profile.WithCharacterAppearance(HumanoidCharacterAppearance.Random(Profile.Species, Profile.Sex)); //QB edit 
+            Profile = Profile.WithCharacterAppearance(HumanoidCharacterAppearance.Random(Profile.Species, Profile.Sex)); //QB edit
             SetProfile(Profile, CharacterSlot);
             SetDirty(); // QB edit
         }

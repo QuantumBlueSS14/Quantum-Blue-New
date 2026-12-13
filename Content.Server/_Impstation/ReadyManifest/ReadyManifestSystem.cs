@@ -47,21 +47,16 @@ public sealed class ReadyManifestSystem : EntitySystem
         if (status != PlayerGameStatus.ReadyToPlay)
             return;
 
-        var allJobs = ev.OldPriorities.Keys.Union(ev.NewPriorities.Keys);
-        foreach (var job in allJobs)
-        {
-            var oldPrio = ev.OldPriorities.GetValueOrDefault(job);
-            var newPrio = ev.NewPriorities.GetValueOrDefault(job);
-            if (oldPrio != JobPriority.Never && newPrio == JobPriority.Never)
-            {
-                _jobCounts[job]--;
-            }
-            else if (oldPrio == JobPriority.Never && newPrio != JobPriority.Never)
-            {
-                _jobCounts[job]++;
-            }
-        }
+        // QB start - Multiple updates may be queued before this event runs.
+        if (!_prefsManager.TryGetCachedPreferences(ev.Session.UserId, out var preferences))
+            return;
+
+        if (preferences.JobPrioritiesFiltered().Count == 0)
+            _gameTicker.ToggleReady(ev.Session, false);
+
+        BuildReadyManifest();
         UpdateEuis();
+        // QB end
     }
 
     private void OnRoundStarting(RoundStartingEvent ev)
