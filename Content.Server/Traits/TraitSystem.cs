@@ -1,21 +1,22 @@
+
 using Content.Shared.GameTicking;
-using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Roles;
-using Content.Shared.Traits;
 using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
-using Content.Shared.Body; // imp
 using Content.Shared.Tag; // imp
+using Content.Server.Mind; // QB
 
 namespace Content.Server.Traits;
 
-public sealed class TraitSystem : EntitySystem
+public sealed partial class TraitSystem : EntitySystem // QB
 {
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly SharedHandsSystem _sharedHandsSystem = default!;
     [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private readonly TagSystem _tagSystem = default!; // imp
+    [Dependency] private readonly MindSystem _mindSystem = default!; // QB
+    [Dependency] private readonly SharedRoleSystem _roleSystem = default!; // QB
 
     public override void Initialize()
     {
@@ -24,10 +25,10 @@ public sealed class TraitSystem : EntitySystem
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
     }
 
-    // When the player is spawned in, add all trait components selected during character creation
+    // QB - Apply the same trait rules to crew and antagonists.
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent args)
     {
-        // Check if player's job allows to apply traits
+        // Check if player's job allows traits to be applied.
         if (args.JobId == null ||
             !_prototypeManager.Resolve<JobPrototype>(args.JobId, out var protoJob) ||
             !protoJob.ApplyTraits)
@@ -35,55 +36,6 @@ public sealed class TraitSystem : EntitySystem
             return;
         }
 
-        foreach (var traitId in args.Profile.TraitPreferences)
-        {
-            if (!_prototypeManager.TryIndex<TraitPrototype>(traitId, out var traitPrototype))
-            {
-                Log.Error($"No trait found with ID {traitId}!");
-                return;
-            }
-
-            if (_whitelistSystem.IsWhitelistFail(traitPrototype.Whitelist, args.Mob) ||
-                _whitelistSystem.IsWhitelistPass(traitPrototype.Blacklist, args.Mob))
-                continue;
-
-            // Add all components required by the prototype IMP: to the body or specified organ
-            // imp start
-            if (traitPrototype.Organ != null&& TryComp<BodyComponent>(args.Mob, out var body))
-            {
-                foreach (var organ in body.Organs?.ContainedEntities ?? [])
-                {
-                    if (traitPrototype.Organ is { } organTag && _tagSystem.HasTag(organ, organTag))
-                    {
-                        EntityManager.AddComponents(organ, traitPrototype.Components);
-                    }
-                }
-            }
-            else // imp end
-            {
-                if (traitPrototype.Components.Count > 0)
-                EntityManager.AddComponents(args.Mob, traitPrototype.Components, false);
-            }
-
-            // Add all JobSpecials required by the prototype
-            foreach (var special in traitPrototype.Specials)
-            {
-                special.AfterEquip(args.Mob);
-            }
-
-            // Add item required by the trait
-            if (traitPrototype.TraitGear == null)
-                continue;
-
-            if (!TryComp(args.Mob, out HandsComponent? handsComponent))
-                continue;
-
-            var coords = Transform(args.Mob).Coordinates;
-            var inhandEntity = Spawn(traitPrototype.TraitGear, coords);
-            _sharedHandsSystem.TryPickup(args.Mob,
-                inhandEntity,
-                checkActionBlocker: false,
-                handsComp: handsComponent);
-        }
+        ApplyTraits(args.Mob, args.Profile);
     }
 }

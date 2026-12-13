@@ -13,13 +13,13 @@ namespace Content.Shared.GameTicking;
 public sealed class PlayerBeforeSpawnEvent : HandledEntityEventArgs
 {
     public ICommonSession Player { get; }
-    public HumanoidCharacterProfile Profile { get; }
+    public HumanoidCharacterProfile? Profile { get; } //Funky #1290
     public string? JobId { get; }
     public bool LateJoin { get; }
     public EntityUid Station { get; }
 
     public PlayerBeforeSpawnEvent(ICommonSession player,
-        HumanoidCharacterProfile profile,
+        HumanoidCharacterProfile? profile, //Funky #1290
         string? jobId,
         bool lateJoin,
         EntityUid station)
