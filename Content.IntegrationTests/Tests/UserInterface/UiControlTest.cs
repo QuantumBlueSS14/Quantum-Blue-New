@@ -1,6 +1,5 @@
 using System.Linq;
-//using Content.Client.LateJoin; Funky edit
-using Content.Client.Lobby.UI; // Funky edit
+using Content.Client.Lobby.UI; //Funky
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.ContentPack;
 using Robust.Shared.IoC;

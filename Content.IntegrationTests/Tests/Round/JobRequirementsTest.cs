@@ -1,19 +1,14 @@
 using System.Collections.Generic;
-using Content.IntegrationTests.Pair;
 using Content.Server.GameTicking;
-using Content.Server.Mind;
 using Content.Server.Preferences.Managers;
-using Content.Server.Roles;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.Humanoid;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
-using Content.Shared.Roles.Jobs;
-using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 
-// Funky add
+//Funky #1290
 
 namespace Content.IntegrationTests.Tests.Round;
 
@@ -64,28 +59,6 @@ public sealed class JobRequirementsTest
                     Passenger: [ -1, -1 ]
                     Twenties: [ -1, -1 ]
         """;
-
-    private static void AssertJob(TestPair pair, ProtoId<JobPrototype> job, NetUserId? user = null, bool isAntag = false)
-    {
-        var jobSys = pair.Server.System<SharedJobSystem>();
-        var mindSys = pair.Server.System<MindSystem>();
-        var roleSys = pair.Server.System<RoleSystem>();
-        var ticker = pair.Server.System<GameTicker>();
-
-        user ??= pair.Client.User!.Value;
-
-        Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
-        Assert.That(ticker.PlayerGameStatuses[user.Value], Is.EqualTo(PlayerGameStatus.JoinedGame));
-
-        var uid = pair.Server.PlayerMan.SessionsDict.GetValueOrDefault(user.Value)?.AttachedEntity;
-        Assert.That(pair.Server.EntMan.EntityExists(uid));
-
-        var mind = mindSys.GetMind(uid!.Value);
-        Assert.That(pair.Server.EntMan.EntityExists(mind));
-        Assert.That(jobSys.MindTryGetJobId(mind, out var actualJob));
-        Assert.That(actualJob, Is.EqualTo(job));
-        Assert.That(roleSys.MindIsAntagonist(mind), Is.EqualTo(isAntag));
-    }
 
     private static HumanoidCharacterProfile MutateProfile(
         HumanoidCharacterProfile profile,
@@ -143,7 +116,7 @@ public sealed class JobRequirementsTest
 
             var savedProfile = (HumanoidCharacterProfile) prefMan.GetPreferences(pair.Client.User!.Value).Characters[0];
             Assert.That(savedProfile.Age, Is.EqualTo(age));
-            Assert.That(savedProfile.JobPriorities.ContainsKey(wantedJob), Is.True);
+            Assert.That(savedProfile.JobPreferences.Contains(wantedJob), Is.True); // QB
 
             Assert.That(ticker.PlayerGameStatuses[pair.Client.User!.Value], Is.EqualTo(PlayerGameStatus.NotReadyToPlay));
             ticker.ToggleReadyAll(true);
@@ -152,7 +125,7 @@ public sealed class JobRequirementsTest
             await pair.Server.WaitPost(() => ticker.StartRound());
             await pair.RunTicksSync(10);
 
-            AssertJob(pair, expectedJob ? wantedJob : Passenger);
+            pair.AssertJob(expectedJob ? wantedJob : Passenger); // QB
 
             await pair.Server.WaitPost(() => ticker.RestartRound());
         }

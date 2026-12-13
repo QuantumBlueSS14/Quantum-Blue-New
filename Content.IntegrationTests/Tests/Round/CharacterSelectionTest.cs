@@ -175,6 +175,32 @@ public sealed class CharacterSelectionTest
             ExpectedJob = Passenger,
             ExpectTraitor = true
         },
+        // QB start - Job selection alone cannot distinguish these two slots.
+        new()
+        {
+            Description = "Same job, only one character opts into traitor",
+            HighPrioJob = Passenger,
+            Characters =
+            [
+                new() { Jobs = [ Passenger ] },
+                new() { Jobs = [ Passenger ], IsTraitor = true, ExpectToSpawn = true }
+            ],
+            ExpectedJob = Passenger,
+            ExpectTraitor = true
+        },
+        new()
+        {
+            Description = "Same job, only the disabled character opts into traitor",
+            HighPrioJob = Passenger,
+            Characters =
+            [
+                new() { Jobs = [ Passenger ], ExpectToSpawn = true },
+                new() { Jobs = [ Passenger ], IsTraitor = true, Enabled = false }
+            ],
+            ExpectedJob = Passenger,
+            ExpectTraitor = false
+        },
+        // QB end
         // a player with only a job that doesn't appear on the station shouldn't spawn, even if they could be
         // selected as a traitor
         new()

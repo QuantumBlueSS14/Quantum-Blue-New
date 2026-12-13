@@ -12,7 +12,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-// Funky Rewrite
+//Funky Rewrite
 
 using System.Collections.Generic;
 using System.Linq;

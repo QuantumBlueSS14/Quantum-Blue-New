@@ -27,6 +27,7 @@
         - type: StationJobs
           availableJobs:
             Captain: [ -1, -1 ]
+            Passenger: [ -1, -1 ] # QB - Fresh characters are Passenger only
 
 - type: gameMap
   id: TestTeg
