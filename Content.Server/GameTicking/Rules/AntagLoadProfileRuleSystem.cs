@@ -1,11 +1,13 @@
 using Content.Server.Antag;
 using Content.Server.GameTicking.Rules.Components;
 using Content.Server.Humanoid;
-using Content.Server.Preferences.Managers;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Preferences;
 using Robust.Shared.Prototypes;
+using Content.Server.Traits;
+
+//Funky rewrite
 
 namespace Content.Server.GameTicking.Rules;
 
@@ -13,7 +15,9 @@ public sealed class AntagLoadProfileRuleSystem : GameRuleSystem<AntagLoadProfile
 {
     [Dependency] private readonly HumanoidAppearanceSystem _humanoid = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IServerPreferencesManager _prefs = default!;
+    [Dependency] private readonly AntagSelectionSystem _antags = default!; // QB
+    [Dependency] private readonly MetaDataSystem _metaData = default!; // QB add
+    [Dependency] private readonly TraitSystem _traitSystem = default!; // QB add
 
     public override void Initialize()
     {
@@ -27,9 +31,11 @@ public sealed class AntagLoadProfileRuleSystem : GameRuleSystem<AntagLoadProfile
         if (args.Handled)
             return;
 
-        var profile = args.Session != null
-            ? _prefs.GetPreferences(args.Session.UserId).SelectedCharacter as HumanoidCharacterProfile
-            : HumanoidCharacterProfile.RandomWithSpecies();
+        // QB start - Keep profile selection independent of where the rule spawns the entity.
+        var profile = _antags.GetSpawnProfile(in args);
+        if (profile == null && !ent.Comp.RandomProfile)
+            return;
+        // QB end
 
         // imp edit start, add random profile generation
         if (ent.Comp.RandomProfile)
@@ -49,5 +55,12 @@ public sealed class AntagLoadProfileRuleSystem : GameRuleSystem<AntagLoadProfile
 
         args.Entity = Spawn(species.Prototype);
         _humanoid.LoadProfile(args.Entity.Value, profile?.WithSpecies(species.ID));
+
+        // QB add: set entity name based on profile if available
+        if (profile != null)
+        {
+            _metaData.SetEntityName(args.Entity.Value, profile.Name);
+            _traitSystem.ApplyTraits(args.Entity.Value, profile);
+        }
     }
 }

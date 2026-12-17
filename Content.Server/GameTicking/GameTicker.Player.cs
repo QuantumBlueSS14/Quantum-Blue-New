@@ -4,7 +4,6 @@ using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.GameWindow;
 using Content.Shared.Players;
-using Content.Shared.Preferences;
 using JetBrains.Annotations;
 using Robust.Server.Player;
 using Robust.Shared.Audio;
@@ -180,11 +179,6 @@ namespace Content.Server.GameTicking
                     await _db.AddRoundPlayers(RoundId, id);
                 }
             }
-        }
-
-        public HumanoidCharacterProfile GetPlayerProfile(ICommonSession p)
-        {
-            return (HumanoidCharacterProfile) _prefsManager.GetPreferences(p.UserId).SelectedCharacter;
         }
 
         public void PlayerJoinGame(ICommonSession session, bool silent = false)

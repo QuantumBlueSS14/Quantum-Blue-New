@@ -1,5 +1,4 @@
 ﻿using Content.Server.Hands.Systems;
-using Content.Server.Preferences.Managers;
 using Content.Shared.Access.Components;
 using Content.Shared.Clothing;
 using Content.Shared.Hands.Components;
@@ -18,7 +17,7 @@ namespace Content.Server.Clothing.Systems;
 
 public sealed class OutfitSystem : EntitySystem
 {
-    [Dependency] private readonly IServerPreferencesManager _preferenceManager = default!;
+    [Dependency] private readonly SharedHumanoidAppearanceSystem _appearance = default!; // QB
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly HandsSystem _handSystem = default!;
     [Dependency] private readonly InventorySystem _invSystem = default!;
@@ -32,16 +31,11 @@ public sealed class OutfitSystem : EntitySystem
         if (!_prototypeManager.TryIndex<StartingGearPrototype>(gear, out var startingGear))
             return false;
 
-        HumanoidCharacterProfile? profile = null;
+        // QB - Adapt Funky #1290 to the shared outfit path used by both the command and UI.
+        var profile = _appearance.GetBaseProfile(target);
         ICommonSession? session = null;
-        // Check if we are setting the outfit of a player to respect the preferences
-        if (EntityManager.TryGetComponent(target, out ActorComponent? actorComponent))
-        {
+        if (TryComp<ActorComponent>(target, out var actorComponent))
             session = actorComponent.PlayerSession;
-            var userId = actorComponent.PlayerSession.UserId;
-            var prefs = _preferenceManager.GetPreferences(userId);
-            profile = prefs.SelectedCharacter as HumanoidCharacterProfile;
-        }
 
         if (_invSystem.TryGetSlots(target, out var slots))
         {

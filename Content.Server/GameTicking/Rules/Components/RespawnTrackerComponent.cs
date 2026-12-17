@@ -28,6 +28,9 @@ public sealed partial class RespawnTrackerComponent : Component
     [DataField]
     public Dictionary<NetUserId, TimeSpan> RespawnQueue = new();
 
+    // QB - Keep the original character even if the body disappears during the delay.
+    public readonly Dictionary<NetUserId, Content.Shared.Preferences.HumanoidCharacterProfile> RespawnProfiles = new();
+
     /// <summary>
     /// Whether or not to delete the original body when respawning
     /// </summary>
