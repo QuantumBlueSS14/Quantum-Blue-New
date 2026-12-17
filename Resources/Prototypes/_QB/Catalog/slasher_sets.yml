@@ -3,10 +3,10 @@
   name: slasher-gear-set-clown-name
   description: slasher-gear-set-clown-description
   sprite:
-    entity: ClothingMaskSlasherClown
+    entity: ClothingMaskSlasherClownVoiceChameleon
   content:
   - ClothingHandsGlovesSlasherClown
-  - ClothingMaskSlasherClown
+  - ClothingMaskSlasherClownVoiceChameleon
   - ClothingUniformJumpsuitSlasherClown
   - ClothingOuterCoatSlasherClown
   - ClothingShoesSlasherClown
@@ -33,4 +33,19 @@
   - ClothingUniformJumpsuitSlasherCaptain
   - ClothingHandsGlovesSlasherCaptain
   - ClothingShoesBootsSlasherCaptain
+
+- type: thiefBackpackSet
+  id: SlasherSetSpaceman
+  name: slasher-gear-set-spaceman-name
+  description: slasher-gear-set-spaceman-description
+  sprite:
+    entity: ClothingHeadHelmetSlasherSpaceman
+  content:
+  - ClothingHeadHelmetSlasherSpaceman
+  - ClothingMaskSlasherSpaceman
+  - ClothingUniformJumpsuitSlasherSpaceman
+  - ClothingOuterSuitSlasherSpaceman
+  - ClothingHandsGlovesSlasherSpaceman
+  - ClothingShoesBootsMagSlasherSpaceman
+  - QuantumTankSelector
 
