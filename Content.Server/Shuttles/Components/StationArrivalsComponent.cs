@@ -9,8 +9,9 @@ namespace Content.Server.Shuttles.Components;
 [RegisterComponent, Access(typeof(ArrivalsSystem))]
 public sealed partial class StationArrivalsComponent : Component
 {
-    [DataField("shuttle")]
-    public EntityUid Shuttle;
+    // Quantum Blue - Move this to a list of ArrivalsDefinition
+    // public EntityUid Shuttle;
 
-    [DataField("shuttlePath")] public ResPath ShuttlePath = new("/Maps/Shuttles/arrivals.yml");
+    // [DataField("shuttlePath")] public ResPath ShuttlePath = new("/Maps/Shuttles/arrivals.yml");
+    // End Quantum Blue
 }

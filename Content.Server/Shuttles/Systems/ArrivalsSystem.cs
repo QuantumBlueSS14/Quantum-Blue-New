@@ -5,7 +5,6 @@ using Content.Server.Antag;
 using Content.Server.Chat.Managers;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.GameTicking;
-using Content.Server.GameTicking.Events;
 using Content.Server.Parallax;
 using Content.Server.Screens.Components;
 using Content.Server.Shuttles.Components;
@@ -22,7 +21,6 @@ using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.GameTicking;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
-using Content.Shared.Parallax.Biomes;
 using Content.Shared.Salvage;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Tiles;
@@ -36,7 +34,6 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
-using Robust.Shared.Utility;
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -46,6 +43,7 @@ namespace Content.Server.Shuttles.Systems;
 public sealed class ArrivalsSystem : EntitySystem
 {
     [Dependency] private readonly IChatManager _chat = default!;
+    [Dependency] private readonly IComponentFactory _componentFactory = default!; // Quantum Blue
     [Dependency] private readonly IConfigurationManager _cfgManager = default!;
     [Dependency] private readonly IConsoleHost _console = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
@@ -83,12 +81,14 @@ public sealed class ArrivalsSystem : EntitySystem
     /// </summary>
     private const float RoundStartFTLDuration = 10f;
 
-    private readonly List<ProtoId<BiomeTemplatePrototype>> _arrivalsBiomeOptions = new()
-    {
-        "Grasslands",
-        "LowDesert",
-        "Snow",
-    };
+    // Quantum Blue - Remove biome options hardcode; it's part of the StationArrivalsComponent now
+    // private readonly List<ProtoId<BiomeTemplatePrototype>> _arrivalsBiomeOptions = new()
+    // {
+    //     "Grasslands",
+    //     "LowDesert",
+    //     "Snow",
+    // };
+    // End Quantum Blue
 
     public override void Initialize()
     {
@@ -97,11 +97,12 @@ public sealed class ArrivalsSystem : EntitySystem
         SubscribeLocalEvent<PlayerSpawningEvent>(HandlePlayerSpawning, before: new []{ typeof(SpawnPointSystem)}, after: new [] { typeof(ContainerSpawnPointSystem)});
 
         SubscribeLocalEvent<StationArrivalsComponent, StationPostInitEvent>(OnStationPostInit);
+        SubscribeLocalEvent<ArrivalsSourceComponent, StationPostInitEvent>(OnArrivalsPostInit);
 
         SubscribeLocalEvent<ArrivalsShuttleComponent, ComponentStartup>(OnShuttleStartup);
-        SubscribeLocalEvent<ArrivalsShuttleComponent, FTLTagEvent>(OnShuttleTag);
+        // SubscribeLocalEvent<ArrivalsShuttleComponent, FTLTagEvent>(OnShuttleTag); Quantum Blue - Remove this because it doesn't actually do anything, and we want to support custom priority tags
 
-        SubscribeLocalEvent<RoundStartingEvent>(OnRoundStarting);
+        // SubscribeLocalEvent<RoundStartingEvent>(OnRoundStarting); Quantum Blue - Removed RoundStart arrivals setup, moved to station post init
         SubscribeLocalEvent<ArrivalsShuttleComponent, FTLStartedEvent>(OnArrivalsFTL);
         SubscribeLocalEvent<ArrivalsShuttleComponent, FTLCompletedEvent>(OnArrivalsDocked);
 
@@ -122,15 +123,17 @@ public sealed class ArrivalsSystem : EntitySystem
         _console.RegisterCommand("arrivals", ArrivalsCommand, ArrivalsCompletion);
     }
 
-    private void OnShuttleTag(EntityUid uid, ArrivalsShuttleComponent component, ref FTLTagEvent args)
-    {
-        if (args.Handled)
-            return;
+    // Quantum Blue - Remove this because it doesn't actually do anything, and we want to support custom priority tags
+    // private void OnShuttleTag(EntityUid uid, ArrivalsShuttleComponent component, ref FTLTagEvent args)
+    // {
+    //     if (args.Handled)
+    //         return;
 
-        // Just saves mappers forgetting. (v2 boogaloo)
-        args.Handled = true;
-        args.Tag = "DockArrivals";
-    }
+    //     // Just saves mappers forgetting. (v2 boogaloo)
+    //     args.Handled = true;
+    //     args.Tag = "DockArrivals";
+    // }
+    // end Quantum Blue
 
     private CompletionResult ArrivalsCompletion(IConsoleShell shell, string[] args)
     {
@@ -174,7 +177,7 @@ public sealed class ArrivalsSystem : EntitySystem
                 var query = AllEntityQuery<PendingClockInComponent, TransformComponent>();
                 var spawnPoints = EntityQuery<SpawnPointComponent, TransformComponent>().ToList();
 
-                TryGetArrivals(out var arrivalsUid);
+                TryGetArrivals(out var arrivals); // Quantum Blue - arrivalsUid > arrivals
 
                 while (query.MoveNext(out var uid, out _, out var pendingXform))
                 {
@@ -182,7 +185,8 @@ public sealed class ArrivalsSystem : EntitySystem
 
                     foreach (var (point, xform) in spawnPoints)
                     {
-                        if (point.SpawnType != SpawnPointType.LateJoin || xform.GridUid == arrivalsUid)
+                        if (point.SpawnType != SpawnPointType.LateJoin
+                            || !xform.MapUid.HasValue || !arrivals.Contains(xform.MapUid.Value)) // Quantum Blue - "xform.GridUid == arrivalsUid" changed to "!xform.MapUid.HasValue || !arrivals.Contains(xform.MapUid.Value)"
                             continue;
 
                         _transform.SetCoordinates(uid, pendingXform, xform.Coordinates);
@@ -205,7 +209,7 @@ public sealed class ArrivalsSystem : EntitySystem
     /// </summary>
     private void OnArrivalsFTL(EntityUid shuttleUid, ArrivalsShuttleComponent component, ref FTLStartedEvent args)
     {
-        if (!TryGetArrivals(out EntityUid arrivals))
+        if (!TryGetArrivals(out var arrivals) || arrivals.Count == 0) // Quantum Blue - Modified to check list of arrivals instead of one arrivals map
             return;
 
         if (TryComp<DeviceNetworkComponent>(shuttleUid, out var netComp))
@@ -225,7 +229,7 @@ public sealed class ArrivalsSystem : EntitySystem
 
             if (component.FirstRun)
             {
-                var station = _station.GetLargestGrid(component.Station);
+                var station = _station.GetLargestGrid(component.DestinationStation); // QuantumBlue - Station > DestinationStation
                 sourceMap = station == null ? null : Transform(station.Value)?.MapUid;
                 arrivalsDelay += RoundStartFTLDuration;
                 component.FirstRun = false;
@@ -242,8 +246,9 @@ public sealed class ArrivalsSystem : EntitySystem
         }
 
         // Don't do anything here when leaving arrivals.
-        var arrivalsMapUid = Transform(arrivals).MapUid;
-        if (args.FromMapUid == arrivalsMapUid)
+        // Quantum Blue - Use station comp to determine if we are leaving the arrivals map
+        if (TryComp<StationArrivalsComponent>(component.DestinationStation, out var stationComp)
+            && args.FromMapUid == stationComp.Arrivals)
             return;
 
         // Any mob then yeet them off the shuttle.
@@ -258,15 +263,17 @@ public sealed class ArrivalsSystem : EntitySystem
         // and will not warp. This is intended behavior.
         while (pendingQuery.MoveNext(out var pUid, out _, out var xform))
         {
+
             if (xform.GridUid == shuttleUid)
             {
-                // Warp all players who are still on this shuttle to a spawn point. This doesn't let them return to
+                // Warp all players who are still on an arrivals shuttle to a spawn point. This doesn't let them return to
                 // arrivals. It also ensures noobs, slow players or AFK players safely leave the shuttle.
-                TryTeleportToMapSpawn(pUid, component.Station, xform);
+                TryTeleportToMapSpawn(pUid, component.DestinationStation, xform); // QuantumBlue - Station > DestinationStation
             }
 
             // Players who have remained at arrivals keep their warp coupon (PendingClockInComponent) for now.
-            if (xform.MapUid == arrivalsMapUid)
+            if (xform.MapUid.HasValue && arrivals.Contains(xform.MapUid.Value) // Quantum Blue - check full arrivals list instead of one arrivals
+                || HasComp<ArrivalsShuttleComponent>(xform.GridUid)) // Quantum Blue - Check if current grid has arrivals shuttle component, so we aren't kicked out of any other shuttles
                 continue;
 
             // The player has successfully left arrivals and is also not on the shuttle. Remove their warp coupon.
@@ -340,7 +347,7 @@ public sealed class ArrivalsSystem : EntitySystem
         if (ev.SpawnResult != null)
             return;
 
-        // We use arrivals as the default spawn so don't check for job prio.
+        // Quantum Blue - We do check for job prio; we may want to use a different shuttle or even location entirely 
 
         // Only works on latejoin even if enabled.
         if (!Enabled || _ticker.RunLevel != GameRunLevel.InRound)
@@ -351,16 +358,17 @@ public sealed class ArrivalsSystem : EntitySystem
 
         TryGetArrivals(out var arrivals);
 
-        if (!TryComp(arrivals, out TransformComponent? arrivalsXform))
+        var arrivalsXForms = arrivals.Select(uid => CompOrNull<TransformComponent>(uid)).OfType<TransformComponent>().ToHashSet(); // Quantum Blue - convert to list of arrivals maps transforms
+        if (arrivalsXForms.Count() == 0) // Quantum Blue - rather than TryComp one arrivals station for TransformComponent, check the list has any non-nulls
             return;
 
-        var mapId = arrivalsXform.MapID;
+        var mapIds = arrivalsXForms.Select(xform => xform.MapID).ToHashSet(); // Quantum Blue - Get mapIds for all arrivals stations instead of just one
 
         var points = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
         var possiblePositions = new List<EntityCoordinates>();
         while (points.MoveNext(out var uid, out var spawnPoint, out var xform))
         {
-            if (spawnPoint.SpawnType != SpawnPointType.LateJoin || xform.MapID != mapId)
+            if (spawnPoint.SpawnType != SpawnPointType.LateJoin || !mapIds.Contains(xform.MapID)) // Quantum Blue - xform.MapID != mapId changed to !mapIds.Contains(xform.MapID) 
                 continue;
 
             possiblePositions.Add(xform.Coordinates);
@@ -386,10 +394,11 @@ public sealed class ArrivalsSystem : EntitySystem
 
     private void SendDirections(PlayerSpawnCompleteEvent ev)
     {
-        if (!Enabled || !ev.LateJoin || ev.Silent || !_pendingQuery.HasComp(ev.Mob))
+        if (!Enabled || !ev.LateJoin || ev.Silent || !_pendingQuery.HasComp(ev.Mob)
+        || !TryComp(ev.Mob, out TransformComponent? playerXform) || !playerXform.MapUid.HasValue) // Quantum Blue - Get player transform
             return;
 
-        var arrival = NextShuttleArrival();
+        var arrival = NextShuttleArrival(playerXform.MapUid.Value); // Quantum Blue - Send player mapUid to NextShuttleArrival() so we know which time to get.
 
         var message = arrival is not null
             ? Loc.GetString("latejoin-arrivals-direction-time", ("time", $"{arrival:mm\\:ss}"))
@@ -436,23 +445,41 @@ public sealed class ArrivalsSystem : EntitySystem
         EnsureComp<PreventPilotComponent>(uid);
     }
 
-    private bool TryGetArrivals(out EntityUid uid)
+    private bool TryGetArrivals(out HashSet<EntityUid> arrivalsList) // Quantum Blue - Now returns list of arrivals stations
     {
         var arrivalsQuery = EntityQueryEnumerator<ArrivalsSourceComponent>();
 
-        while (arrivalsQuery.MoveNext(out uid, out _))
+        arrivalsList = new HashSet<EntityUid>(); // Quantum Blue - add arrivals list
+
+        while (arrivalsQuery.MoveNext(out var uid, out _))
         {
-            return true;
+            arrivalsList.Add(uid); // Quantum Blue - add uid to list instead of returning
         }
 
-        return false;
+        return arrivalsList.Count > 0; // Quantum Blue - return whether list has any items
     }
 
+    // Quantum Blue - Get an arrivals station using its ID
+    private bool TryGetArrivalsByID(string arrivalsId, out EntityUid station)
+    {
+        var arrivalsQuery = EntityQueryEnumerator<ArrivalsSourceComponent>();
+
+        while (arrivalsQuery.MoveNext(out station, out var comp))
+        {
+            if (comp.ArrivalsID == arrivalsId)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // End Quantum Blue
+
     /// <summary>
-    /// Check if an entity is on the arrivals grid.
+    /// Check if an entity is on the arrivals map.
     /// </summary>
     /// <param name="entity">Entity to check.</param>
-    /// <returns>True if the entity is on the arrivals grid. Returns false if not on arrivals, or there is no arrivals grid.</returns>
+    /// <returns>True if the entity is on the arrivals map. Returns false if not on arrivals, or there is no arrivals map.</returns>
     public bool IsOnArrivals(Entity<TransformComponent?> entity)
     {
         if (!Resolve(entity, ref entity.Comp))
@@ -461,20 +488,26 @@ public sealed class ArrivalsSystem : EntitySystem
         if (!TryGetArrivals(out var arrivals))
             return false;
 
-        var arrivalsGridUid = Transform(arrivals).GridUid;
-        if (!arrivalsGridUid.HasValue)
+        // Quantum Blue - GridUid > MapUid, and use list rather than single station
+        var arrivalsMapUids = arrivals.Select(arrivalStation => Transform(arrivalStation).MapUid).OfType<EntityUid>().ToHashSet();
+        if (arrivalsMapUids.Count() == 0)
             return false;
 
-        return entity.Comp.GridUid == Transform(arrivals).GridUid;
+        return entity.Comp.MapUid != null && arrivalsMapUids.Contains(entity.Comp.MapUid.Value);
+        // End Quantum Blue
     }
 
-    public TimeSpan? NextShuttleArrival()
+    public TimeSpan? NextShuttleArrival(EntityUid mapUid) // Quantum Blue - MapUid arg
     {
         var query = EntityQueryEnumerator<ArrivalsShuttleComponent>();
         var time = TimeSpan.MaxValue;
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (comp.NextArrivalsTime < time)
+            if (comp.NextArrivalsTime < time
+                // Quantum Blue - require that the displayed arrival time is for the map that we are in.
+                && TryComp<StationArrivalsComponent>(comp.DestinationStation, out var stationComp)
+                && stationComp.Arrivals == mapUid)
+                // End Quantum Blue
                 time = comp.NextArrivalsTime;
         }
 
@@ -488,89 +521,131 @@ public sealed class ArrivalsSystem : EntitySystem
 
         var query = EntityQueryEnumerator<ArrivalsShuttleComponent, ShuttleComponent, TransformComponent>();
         var curTime = _timing.CurTime;
-        TryGetArrivals(out var arrivals);
+        // TryGetArrivals(out var arrivals); Quantum Blue - Don't get arrivals, as we can use the shuttle and station components to determine location
 
-        if (TryComp(arrivals, out TransformComponent? arrivalsXform))
+        // Quantum Blue - Remove getting transform component of arrivals
+        while (query.MoveNext(out var uid, out var comp, out var shuttle, out var xform))
         {
-            while (query.MoveNext(out var uid, out var comp, out var shuttle, out var xform))
+            if (comp.NextTransfer > curTime)
+                continue;
+
+            var tripTime = _shuttles.DefaultTravelTime + _shuttles.DefaultStartupTime;
+
+            // Go back to arrivals source
+            if (TryComp<StationArrivalsComponent>(comp.DestinationStation, out var stationComp) // Quantum Blue - Get StationArrivalsComponent from shuttle's station
+                && xform.MapUid != stationComp.Arrivals) // Quantum Blue - arrivalsXform.MapUid > stationComp.Arrivals
             {
-                if (comp.NextTransfer > curTime)
-                    continue;
+                if (stationComp.Arrivals.HasValue && !Deleted(stationComp.Arrivals)) // Quantum Blue - check stationComp.Arrivals exists, previous was arrivals.IsValid()
+                    _shuttles.FTLToDock(uid, shuttle, stationComp.Arrivals.Value); // Quantum Blue - arrivals > stationComp.Arrivals.Value
 
-                var tripTime = _shuttles.DefaultTravelTime + _shuttles.DefaultStartupTime;
-
-                // Go back to arrivals source
-                if (xform.MapUid != arrivalsXform.MapUid)
-                {
-                    if (arrivals.IsValid())
-                        _shuttles.FTLToDock(uid, shuttle, arrivals);
-
-                    comp.NextArrivalsTime = _timing.CurTime + TimeSpan.FromSeconds(tripTime);
-                }
-                // Go to station
-                else
-                {
-                    var targetGrid = _station.GetLargestGrid(comp.Station);
-
-                    if (targetGrid != null)
-                        _shuttles.FTLToDock(uid, shuttle, targetGrid.Value);
-
-                    // The ArrivalsCooldown includes the trip there, so we only need to add the time taken for
-                    // the trip back.
-                    comp.NextArrivalsTime = _timing.CurTime + TimeSpan.FromSeconds(
-                        _cfgManager.GetCVar(CCVars.ArrivalsCooldown) + tripTime);
-                }
-
-                comp.NextTransfer += TimeSpan.FromSeconds(_cfgManager.GetCVar(CCVars.ArrivalsCooldown));
+                comp.NextArrivalsTime = _timing.CurTime + TimeSpan.FromSeconds(tripTime);
             }
+            // Go to station
+            else
+            {
+                var targetGrid = _station.GetLargestGrid(comp.DestinationStation); // QuantumBlue - Station > DestinationStation
+
+                if (targetGrid != null)
+                    _shuttles.FTLToDock(uid, shuttle, targetGrid.Value);
+
+                // The ArrivalsCooldown includes the trip there, so we only need to add the time taken for
+                // the trip back.
+                comp.NextArrivalsTime = _timing.CurTime + TimeSpan.FromSeconds(
+                    _cfgManager.GetCVar(CCVars.ArrivalsCooldown) + tripTime);
+            }
+
+            comp.NextTransfer += TimeSpan.FromSeconds(_cfgManager.GetCVar(CCVars.ArrivalsCooldown));
         }
     }
 
-    private void OnRoundStarting(RoundStartingEvent ev)
+    // Quantum Blue - Arrivals is now setup on station init
+    // private void OnRoundStarting(RoundStartingEvent ev)
+    // {
+    //     // Setup arrivals station
+    //     if (!Enabled)
+    //         return;
+
+    //     SetupArrivalsStation();
+    // }
+    // End Quantum Blue
+
+    private void SetupArrivalsStation(EntityUid ent, ArrivalsDefinition def) // Quantum Blue - specify station we are setting up arrivals for, and the specific arrivals
     {
-        // Setup arrivals station
-        if (!Enabled)
+        // Quantum Blue - Check if this arrivals station already exists. If it does, get da fuck outta here
+        var arrivalsID = def.ArrivalsID ?? def.ArrivalsProto;
+        if (arrivalsID == null)
             return;
 
-        SetupArrivalsStation();
-    }
+        if (TryGetArrivalsByID(arrivalsID, out _))
+            return;
 
-    private void SetupArrivalsStation()
-    {
-        var path = new ResPath(_cfgManager.GetCVar(CCVars.ArrivalsMap));
-        _mapSystem.CreateMap(out var mapId, runMapInit: false);
+        if (!_protoManager.TryIndex(def.ArrivalsProto, out var prototype)
+            || prototype.Stations.Count == 0)
+            return;
+
+        // Quantum Blue - If the arrivals map has more than one station, we need to make sure the arrivalsID is set to one of them so we know where to send the shuttle
+        // If there is just one station, we can infer that we're sending the shuttles there
+        if (prototype.Stations.Count > 1)
+        {
+            var found = false;
+            foreach (var station in prototype.Stations.Values)
+            {
+                if (station.StationComponentOverrides.TryGetComponent<ArrivalsSourceComponent>(_componentFactory, out var comp)
+                    && comp.ArrivalsID == arrivalsID)
+                {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found)
+                return;
+        }
+
+        // Quantum Blue - Set up arrivals as a gamemap, rather than spawning the grid in a blank spacemap
+        _ticker.LoadGameMap(prototype, out var mapId);
+        // var path = new ResPath(_cfgManager.GetCVar(CCVars.ArrivalsMap));
+        // _mapSystem.CreateMap(out var mapId, runMapInit: false);
+        // End Quantum Blue
         var mapUid = _mapSystem.GetMap(mapId);
 
-        if (!_loader.TryLoadGrid(mapId, path, out var grid))
-            return;
+        // Quantum Blue - No grid loading, name handled by LoadGameMap
+        // if (!_loader.TryLoadGrid(mapId, path, out var grid))
+        //     return;
 
-        _metaData.SetEntityName(mapUid, Loc.GetString("map-name-terminal"));
+        // _metaData.SetEntityName(mapUid, Loc.GetString("map-name-terminal"));
+        // End Quantum Blue
 
+        // Quantum Blue - If we have only one station, ensure that it has the ID specified
+        // TODO: Get the station data component and set the ID??
         EnsureComp<ArrivalsSourceComponent>(grid.Value);
         EnsureComp<ProtectedGridComponent>(grid.Value);
         EnsureComp<PreventPilotComponent>(grid.Value);
 
-        // Setup planet arrivals if relevant
-        if (_cfgManager.GetCVar(CCVars.ArrivalsPlanet))
-        {
-            var template = _random.Pick(_arrivalsBiomeOptions);
-            _biomes.EnsurePlanet(mapUid, _protoManager.Index(template));
-            var restricted = new RestrictedRangeComponent
-            {
-                Range = 32f
-            };
-            AddComp(mapUid, restricted);
-        }
+        // Quantum Blue - Biomes now handled by station/gamemap prototypes
+        // // Setup planet arrivals if relevant
+        // if (_cfgManager.GetCVar(CCVars.ArrivalsPlanet))
+        // {
+        //     var template = _random.Pick(_arrivalsBiomeOptions);
+        //     _biomes.EnsurePlanet(mapUid, _protoManager.Index(template));
+        //     var restricted = new RestrictedRangeComponent
+        //     {
+        //         Range = 32f
+        //     };
+        //     AddComp(mapUid, restricted);
+        // }
+        // End Quantum Blue
 
         _mapSystem.InitializeMap(mapId);
 
-        // Handle roundstart stations.
-        var query = AllEntityQuery<StationArrivalsComponent>();
+        // Quantum Blue - Stations handled individually and shuttles elsewhere
+        // // Handle roundstart stations.
+        // var query = AllEntityQuery<StationArrivalsComponent>();
 
-        while (query.MoveNext(out var uid, out var comp))
-        {
-            SetupShuttle(uid, comp);
-        }
+        // while (query.MoveNext(out var uid, out var comp))
+        // {
+        //     SetupShuttle(uid, comp);
+        // }
+        // End Quantum Blue
     }
 
     private void SetArrivals(bool obj)
@@ -579,30 +654,38 @@ public sealed class ArrivalsSystem : EntitySystem
 
         if (Enabled)
         {
-            SetupArrivalsStation();
+            // SetupArrivalsStation(); Quantum Blue - this is now run per station * number of arrivals definitions
             var query = AllEntityQuery<StationArrivalsComponent>();
 
             while (query.MoveNext(out var sUid, out var comp))
             {
-                SetupShuttle(sUid, comp);
+                // Quantum Blue - Rather than just setting up a shuttle for each station, we set up each specified arrivals station and shuttle in the component
+                foreach (var arrivalsDef in comp.Arrivals)
+                {
+                    SetupArrivalsStation(sUid, arrivalsDef);
+                    SetupShuttle(sUid, arrivalsDef);
+                }
+                // End Quantum Blue
             }
         }
-        else
-        {
-            var sourceQuery = AllEntityQuery<ArrivalsSourceComponent>();
+        // Quantum Blue - Don't delete the arrivals maps; they may be used for other things, and we can reuse them if they are re-enabled.
+        // else
+        // {
+        //     var sourceQuery = AllEntityQuery<ArrivalsSourceComponent>();
 
-            while (sourceQuery.MoveNext(out var uid, out _))
-            {
-                QueueDel(uid);
-            }
+        //     while (sourceQuery.MoveNext(out var uid, out _))
+        //     {
+        //         QueueDel(uid);
+        //     }
 
-            var shuttleQuery = AllEntityQuery<ArrivalsShuttleComponent>();
+        //     var shuttleQuery = AllEntityQuery<ArrivalsShuttleComponent>();
 
-            while (shuttleQuery.MoveNext(out var uid, out _))
-            {
-                QueueDel(uid);
-            }
-        }
+        //     while (shuttleQuery.MoveNext(out var uid, out _))
+        //     {
+        //         QueueDel(uid);
+        //     }
+        // }
+        // End Quantum Blue
     }
 
     private void OnStationPostInit(EntityUid uid, StationArrivalsComponent component, ref StationPostInitEvent args)
@@ -610,27 +693,52 @@ public sealed class ArrivalsSystem : EntitySystem
         if (!Enabled)
             return;
 
-        // If it's a latespawn station then this will fail but that's okey
-        SetupShuttle(uid, component);
+        // If it's a latespawn station then this will QUANTUM BLUE SUCCEED BECAUSE I DID IT BETTER! :D
+        // Quantum Blue - Instead of just setting up a shuttle to The arrivals station, set up each arrivals station and shuttle defined in the component
+        foreach (var arrivalsDef in component.Arrivals)
+        {
+            SetupArrivalsStation(uid, arrivalsDef);
+            SetupShuttle(uid, arrivalsDef);
+        }
+        // End Quantum Blue
     }
 
-    private void SetupShuttle(EntityUid uid, StationArrivalsComponent component)
+    // Quantum Blue - Prevent multiple Arrivals stations sharing the same id.
+    private void OnArrivalsPostInit(EntityUid uid, ArrivalsSourceComponent component, ref StationPostInitEvent args)
     {
-        if (!Deleted(component.Shuttle))
+        var arrivalsQuery = EntityQueryEnumerator<ArrivalsSourceComponent>();
+
+        while (arrivalsQuery.MoveNext(out var stationUid, out var comp))
+        {
+            if (comp.ArrivalsID == component.ArrivalsID
+                && stationUid != uid)
+            {
+                RemComp<ArrivalsSourceComponent>(uid);
+            }
+        }
+    }
+    // End Quantum Blue
+
+    private void SetupShuttle(EntityUid uid, ArrivalsDefinition def) // Quantum Blue - instead of using the StationArrivalsComponent, use an ArrivalsDefinition
+    {
+        if (!Deleted(def.Shuttle)) // Quantum Blue - component > def
             return;
 
         // Spawn arrivals on a dummy map then dock it to the source.
         var dummpMapEntity = _mapSystem.CreateMap(out var dummyMapId);
 
-        if (TryGetArrivals(out var arrivals) &&
-            _loader.TryLoadGrid(dummyMapId, component.ShuttlePath, out var shuttle))
+        var arrivalsID = def.ArrivalsID ?? def.ArrivalsProto.ToString(); // Quantum Blue - Get the arrivalsID, or default to ProtoId if one isn't specified.
+
+        if (TryGetArrivalsByID(arrivalsID, out var arrivals) && // Quantum Blue - use TryGetArrivalsById instead of TryGetArrivals
+            _loader.TryLoadGrid(dummyMapId, def.ShuttlePath, out var shuttle))
         {
-            component.Shuttle = shuttle.Value;
-            var shuttleComp = Comp<ShuttleComponent>(component.Shuttle);
-            var arrivalsComp = EnsureComp<ArrivalsShuttleComponent>(component.Shuttle);
-            arrivalsComp.Station = uid;
+            def.Shuttle = shuttle.Value; // Quantum Blue - component > def
+            var shuttleComp = Comp<ShuttleComponent>(def.Shuttle); // Quantum Blue - component > def
+            var arrivalsComp = EnsureComp<ArrivalsShuttleComponent>(def.Shuttle); // Quantum Blue - component > def
+            arrivalsComp.DestinationStation = uid; // Quantum Blue - Station > DestinationStation
+            arrivalsComp.ArrivalsStation = arrivals; // Quantum Blue - The shuttle knows where it is because it knows where it isn't.
             EnsureComp<ProtectedGridComponent>(uid);
-            _shuttles.FTLToDock(component.Shuttle, shuttleComp, arrivals, hyperspaceTime: RoundStartFTLDuration);
+            _shuttles.FTLToDock(def.Shuttle, shuttleComp, arrivals, hyperspaceTime: RoundStartFTLDuration); // Quantum Blue - component > def
             arrivalsComp.NextTransfer = _timing.CurTime + TimeSpan.FromSeconds(_cfgManager.GetCVar(CCVars.ArrivalsCooldown));
         }
 
