@@ -1,4 +1,11 @@
 Entries:
+  - author: SeeroftheNight
+    changes:
+      - type: Tweak
+        message: Tip 21 is now correct.
+    id: 243
+    time: '2026-12-17T21:30:27.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/373
   - author: Skunkybutt
     changes:
       - type: Add
