@@ -1,4 +1,13 @@
 Entries:
+  - author: Soup4Food
+    changes:
+      - type: Fix
+        message: >-
+          Fixed a bug where if you put a mortar in a grid container then tried to grind on it and broke the doafter it
+          would infinitely play the sound.
+    id: 245
+    time: '2026-12-17T21:44:16.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/336
   - author: Skunkybutt
     changes:
       - type: Tweak
