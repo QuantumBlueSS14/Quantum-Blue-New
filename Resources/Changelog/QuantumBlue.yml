@@ -1,4 +1,13 @@
 Entries:
+  - author: Skunkybutt
+    changes:
+      - type: Add
+        message: Added printing noise to all lathes and fabs
+      - type: Fix
+        message: Fixed animations not working on techfabs
+    id: 242
+    time: '2026-12-17T21:28:52.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/370
   - author: rebe83
     changes:
       - type: Tweak
