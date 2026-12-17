@@ -156,8 +156,8 @@
 - type: entity
   parent: BoxCardboard
   id: BoxSurvivalKodepiia
-  name: survival box
-  description: It's a box with basic internals inside. Something smells funny...
+  name: extended-capacity survival box # QB - Name changed to match tank size
+  description: It's a box with basic internals inside. This one is labelled to contain an extended-capacity tank. Something smells funny... # QB - Description change to match tank size
   suffix: Meat
   components:
   - type: EntityTableContainerFill
@@ -165,7 +165,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskBreath
-        - id: EmergencyOxygenTankFilled
+        - id: ExtendedEmergencyOxygenTankFilled # QB - Kodes can breathe a little longer
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
@@ -180,8 +180,8 @@
 - type: entity
   parent: BoxSurvivalKodepiia
   id: BoxSurvivalCommandKodepiia
-  name: command survival box
-  description: It's a box with ornate but otherwise basic internals inside. Something smells funny...
+  name: extended command survival box  # QB - Name changed to match tank size
+  description: It's a box with ornate but otherwise basic internals inside. This one is labelled to contain an extended-capacity tank. Something smells funny...  # QB - Description change to match tank size
   suffix: Meat
   components:
   - type: EntityTableContainerFill
@@ -189,7 +189,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskBreathCommand
-        - id: EmergencyOxygenTankCommandFilled
+        - id: ExtendedEmergencyOxygenTankCommandFilled # QB - Kodes can breathe a little longer
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
@@ -214,7 +214,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskBreath
-        - id: EmergencyFunnyOxygenTankFilled
+        - id: EmergencyFunnyOxygenTankFilled # no extended funny tank ig, kodeclowns found dead in maints
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
@@ -234,7 +234,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskBreath
-        - id: EmergencyOxygenTankFilled
+        - id: ExtendedEmergencyOxygenTankFilled # QB - Kodes can breathe a little longer
         - id: EmergencyMedipen
         - id: Flare
         - id: MobSnail
@@ -281,7 +281,7 @@
 - type: entity
   parent: BoxSurvivalKodepiia
   id: BoxSurvivalSecurityKodepiia
-  name: survival box
+# name: survival box #QB - Name changed by parent
   suffix: Security, Meat
   components:
   - type: EntityTableContainerFill
@@ -289,7 +289,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskGasSecurity
-        - id: EmergencyOxygenTankFilled
+        - id: ExtendedEmergencyOxygenTankFilled # QB - Kodes can breathe a little longer
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
@@ -299,7 +299,7 @@
 - type: entity
   parent: BoxSurvivalKodepiia
   id: BoxSurvivalMedicalKodepiia
-  name: survival box
+# name: survival box #QB - Name changed by parent
   suffix: Medical, Meat
   components:
   - type: EntityTableContainerFill
@@ -307,7 +307,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskBreathMedical
-        - id: EmergencyOxygenTankFilled
+        - id: ExtendedEmergencyOxygenTankFilled # QB - Kodes can breathe a little longer
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
@@ -324,7 +324,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskBreathMedicalSecurity
-        - id: EmergencyOxygenTankFilled
+        - id: ExtendedEmergencyOxygenTankFilled # QB - Kodes can breathe a little longer
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
@@ -353,8 +353,8 @@
 - type: entity
   parent: BoxSurvivalKodepiia
   id: BoxSurvivalSecurityCommandKodepiia
-  name: command survival box
-  description: It's a box with ornate but otherwise basic internals inside. Something smells funny...
+  name: extended command survival box # QB - Name changed to match tank size
+  description: It's a box with ornate but otherwise basic internals inside. This one is labelled to contain an extended-capacity tank. Something smells funny...  # QB - Description change to match tank size
   suffix: Meat
   components:
   - type: EntityTableContainerFill
@@ -362,7 +362,7 @@
       storagebase: !type:AllSelector
         children:
         - id: ClothingMaskGasHOS
-        - id: EmergencyOxygenTankCommandFilled
+        - id: ExtendedEmergencyOxygenTankCommandFilled # QB - Kodes can breathe a little longer
         - id: EmergencyMedipen
         - id: Flare
         - id: FoodMeatMeatball
