@@ -1,4 +1,11 @@
 Entries:
+  - author: Skunkybutt
+    changes:
+      - type: Tweak
+        message: Changed all emergency oxygen tanks to double emergency oxygen tanks in Kodepiia loadout
+    id: 244
+    time: '2026-12-17T21:41:08.0000000+00:00'
+    url: https://github.com/QuantumBlueSS14/Quantum-Blue-New/pull/364
   - author: SeeroftheNight
     changes:
       - type: Tweak
