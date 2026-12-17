@@ -7,8 +7,11 @@
   - type: Sprite
     sprite: Structures/Machines/techfab.rsi
   - type: Lathe
+    producingSound: /Audio/Machines/circuitprinter.ogg
     idleState: icon
     runningState: icon
+    unlitIdleState: unlit
+    unlitRunningState: unlit-building
   - type: OreSiloClient
 
 - type: entity

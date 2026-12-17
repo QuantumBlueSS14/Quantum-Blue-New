@@ -20,6 +20,7 @@
   - type: Machine
     board: ServiceTechFabCircuitboard
   - type: Lathe
+    producingSound: /Audio/Machines/circuitprinter.ogg  # QB Lathe Noise
     idleState: icon
     runningState: icon
     unlitIdleState: unlit
