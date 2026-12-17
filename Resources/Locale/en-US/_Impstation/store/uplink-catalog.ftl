@@ -58,7 +58,8 @@ uplink-adder-desc = One state-of-the-art Adder plasma pistol, bundled with 2 can
 uplink-akurra-name = Akurra
 uplink-akurra-desc = Fearsome as it is advanced, the venerable Akurra bundled with 2 canisters of its proprietary liquid ammo.
 
-uplink-akurra-bundle-name = Akurra
+#QB edit "Akurra" to "Akurra Bundle"
+uplink-akurra-bundle-name = Akurra Bundle
 uplink-akurra-bundle-desc = Fearsome as it is advanced, the venerable Akurra bundled with 4 canisters of its proprietary liquid ammo.
 
 uplink-flamethrower-name = FG13 Xiuhcoatl flamethrower
