@@ -1,0 +1,21 @@
+- type: gameMap
+  id: DefaultArrivals
+  isGrid: true
+  mapName: "Arrivals"
+  mapPath: /Maps/Misc/terminal.yml
+  minPlayers: 10
+  stations:
+    Arrivals:
+      stationProto: NanotrasenArrivals
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: '{0} Terminal {1}'
+          nameGenerator:
+            !type:NanotrasenNameGenerator
+            prefixCreator: '-EM'
+        - type: StationRandomBiome
+          biomeWeights:
+            Grasslands: 0.3
+            LowDesert: 0.3
+            Snow: 0.3
+            Lava: 0.1

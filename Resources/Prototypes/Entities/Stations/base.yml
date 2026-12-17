@@ -39,6 +39,12 @@
   abstract: true
   components:
     - type: StationArrivals
+      # Quantum Blue - Add support for station-dependent Arrivals, and explicitly define in YAML for non-programmer convenience
+      arrivals:
+      - arrivalsProto: DefaultArrivals
+        dockingPriority: DockArrivals
+        shuttlePath: /Maps/Shuttles/arrivals.yml
+      # End Quantum Blue
 
 - type: entity
   id: BaseStationGateway
