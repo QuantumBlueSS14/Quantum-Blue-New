@@ -55,7 +55,7 @@
         path: /Audio/Weapons/boxingpunch1.ogg
       damage:
         types:
-          Blunt: 1
+          Blunt: 0.7
     - type: ReplacementAccent
       accent: slimes
     - type: Speech
@@ -154,7 +154,7 @@
         path: /Audio/Weapons/boxingpunch3.ogg
       damage:
         types:
-          Blunt: 3
+          Blunt: 1.5
     - type: ReplacementAccent
       accent: slimes
     - type: Speech
