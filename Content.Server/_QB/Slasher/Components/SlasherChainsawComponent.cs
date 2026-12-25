@@ -43,10 +43,16 @@ public sealed partial class SlasherChainsawComponent : Component
     public float FuelConsumptionPerSecond { get; private set; } = 10f;
 
     /// <summary>
-    /// Held-prefix used while the chainsaw occupies both hands.
+    /// Held-prefix used while the chainsaw is inactive.
     /// </summary>
     [DataField]
-    public string HeldPrefix { get; private set; } = "wielded";
+    public string? InactiveHeldPrefix { get; private set; }
+
+    /// <summary>
+    /// Held-prefix used while the chainsaw is active.
+    /// </summary>
+    [DataField]
+    public string? ActiveHeldPrefix { get; private set; } = "active";
 
     /// <summary>
     /// Unspent fractional fuel drain carried between update ticks.

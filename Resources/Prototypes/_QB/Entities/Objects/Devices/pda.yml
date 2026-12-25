@@ -3,7 +3,7 @@
   id: SlasherPDA
   components:
   - type: Pda
-    id: VisitorIDCard
+    id: PassengerIDCard
   - type: Tag # Ignore chameleon tags.
     tags:
     - DoorBumpOpener
