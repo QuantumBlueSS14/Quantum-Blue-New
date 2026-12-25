@@ -6,7 +6,7 @@
   playTimeTracker: AntagSlasher
   objective: roles-antag-slasher-objective
   guides: [ ]
-
+  previewStartingGear: SlasherGear # QB
 
 - type: entity
   parent: BaseMindRoleAntag
@@ -17,6 +17,7 @@
     antagPrototype: Slasher
     roleType: SoloAntagonist
   - type: GibImmune
+  - type: SlasherMindRole # QB - Used by trait blacklists.
 
 - type: startingGear
   id: SlasherGear

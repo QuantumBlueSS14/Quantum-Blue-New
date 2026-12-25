@@ -9,6 +9,7 @@ using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
+using Content.Shared.Roles; //Funky #1290
 using Robust.Shared;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
@@ -73,14 +74,35 @@ public abstract class SharedHumanoidAppearanceSystem : EntitySystem
         var root = yamlStream.Documents[0].RootNode;
         var export = _serManager.Read<HumanoidProfileExport>(root.ToDataNode(), notNullableOverride: true);
 
-        /*
-         * Add custom handling here for forks / version numbers if you care.
-         */
+        //Funky #1290 - Version 1 stored job priorities on each character.
+        // QB start - Some exports omit the old map or already contain the MCQ job set.
+        if (export.Version == 1 && root["profile"] is YamlMappingNode data &&
+            data.FirstOrDefault(entry => entry.Key is YamlScalarNode { Value: "_jobPriorities" }).Value
+                is YamlMappingNode jobPriorities)
+        {
+            var jobPreferences = new HashSet<ProtoId<JobPrototype>>();
+            foreach (var (job, priority) in jobPriorities)
+            {
+                if (job is YamlScalarNode { Value: { } id } && _proto.HasIndex<JobPrototype>(id) &&
+                    priority is YamlScalarNode value && Enum.TryParse<JobPriority>(value.Value, true, out var parsed) &&
+                    parsed is JobPriority.Low or JobPriority.Medium or JobPriority.High)
+                    jobPreferences.Add(id);
+            }
+
+            export.Profile = export.Profile.WithJobPreferences(jobPreferences);
+        }
+        // QB end
 
         var profile = export.Profile;
         var collection = IoCManager.Instance;
         profile.EnsureValid(session, collection!);
         return profile;
+    }
+
+    // QB - Profile-free entities such as ghosts have no humanoid component.
+    public HumanoidCharacterProfile? GetBaseProfile(EntityUid uid)
+    {
+        return TryComp<HumanoidAppearanceComponent>(uid, out var humanoid) ? humanoid.BaseProfile : null;
     }
 
     private void OnInit(EntityUid uid, HumanoidAppearanceComponent humanoid, ComponentInit args)
@@ -393,6 +415,7 @@ public abstract class SharedHumanoidAppearanceSystem : EntitySystem
             return;
         }
 
+        humanoid.BaseProfile = profile.Clone(); //Funky #1290
         SetSpecies(uid, profile.Species, false, humanoid);
         SetSex(uid, profile.Sex, false, humanoid);
         humanoid.EyeColor = profile.Appearance.EyeColor;

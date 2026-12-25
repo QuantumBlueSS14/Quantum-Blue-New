@@ -14,6 +14,9 @@ namespace Content.Shared.Humanoid;
 [NetworkedComponent, RegisterComponent, AutoGenerateComponentState(true)]
 public sealed partial class HumanoidAppearanceComponent : Component
 {
+    //Funky #1290 - Keep the source profile separate from appearance changes.
+    public HumanoidCharacterProfile? BaseProfile;
+
     public MarkingSet ClientOldMarkings = new();
 
     [DataField, AutoNetworkedField]

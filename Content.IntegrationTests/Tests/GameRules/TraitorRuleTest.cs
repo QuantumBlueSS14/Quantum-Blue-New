@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2025 Quantum-cross <7065792+Quantum-cross@users.noreply.github.com>
+
 using System.Linq;
 using Content.Server.Antag.Components;
 using Content.Server.GameTicking;
@@ -77,7 +79,7 @@ public sealed class TraitorRuleTest
         Assert.That(dummies.All(x => x.AttachedEntity == null));
 
         // Opt-in the player for the traitor role
-        await pair.SetAntagPreference(TraitorAntagRoleName, true);
+        await pair.SetAntagPreferences([TraitorAntagRoleName]); //Funky edit
 
         // Add the game rule
         TraitorRuleComponent traitorRule = null;
