@@ -94,9 +94,9 @@
     containers:
       - entity_storage
   - type: RequireProjectileTarget
-  - type: ParcelWrapOverride # imp
-    parcelPrototype: WrappedParcelCrate
-    wrapDelay: 2.0
+  # - type: ParcelWrapOverride # imp QB we don't have that
+  #   parcelPrototype: WrappedParcelCrate
+  #   wrapDelay: 2.0
   - type: AcousticData # VDS
     absorption: 0.05
     transmission: 0.985
