@@ -47,11 +47,17 @@ public sealed class NotifierWindowUIController : UIController, IOnSystemChanged<
     public void OnStateEntered(LobbyState state)
     {
         EnsureWindow();
-        if (LobbyNotifierButton == null)
-            return;
-
-        LobbyNotifierButton.OnPressed += NotifierButtonPressed;
+        // QB start - LobbyGui can be created before it becomes the active screen.
+        if (LobbyNotifierButton != null)
+            BindLobbyButton(LobbyNotifierButton);
     }
+
+    internal void BindLobbyButton(Button button)
+    {
+        button.OnPressed -= NotifierButtonPressed;
+        button.OnPressed += NotifierButtonPressed;
+    }
+    // QB end
 
     public void OnStateExited(LobbyState state)
     {
@@ -90,11 +96,7 @@ public sealed class NotifierWindowUIController : UIController, IOnSystemChanged<
     {
         if (NotifierButton == null)
             return;
-        NotifierButton.OnPressed -= NotifierButtonPressed;
-
-        if (LobbyNotifierButton == null)
-            return;
-        LobbyNotifierButton.OnPressed -= NotifierButtonPressed;
+        NotifierButton.OnPressed -= NotifierButtonPressed; // QB - The game menu owns only its own button.
     }
 
     /// <summary>
@@ -104,11 +106,8 @@ public sealed class NotifierWindowUIController : UIController, IOnSystemChanged<
     {
         if (NotifierButton == null)
             return;
+        NotifierButton.OnPressed -= NotifierButtonPressed; // QB - Avoid toggling twice on one click.
         NotifierButton.OnPressed += NotifierButtonPressed;
-
-        if (LobbyNotifierButton == null)
-            return;
-        LobbyNotifierButton.OnPressed += NotifierButtonPressed;
     }
 
     /// <summary>

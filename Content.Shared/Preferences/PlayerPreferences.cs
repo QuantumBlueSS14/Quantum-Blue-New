@@ -1,3 +1,18 @@
+// SPDX-FileCopyrightText: 2020 DamianX <DamianX@users.noreply.github.com>
+// SPDX-FileCopyrightText: 2020 DrSmugleaf <DrSmugleaf@users.noreply.github.com>
+// SPDX-FileCopyrightText: 2020 Pieter-Jan Briers <pieterjan.briers+git@gmail.com>
+// SPDX-FileCopyrightText: 2021 Leo <lzimann@users.noreply.github.com>
+// SPDX-FileCopyrightText: 2021 Visne <39844191+Visne@users.noreply.github.com>
+// SPDX-FileCopyrightText: 2022 wrexbe <81056464+wrexbe@users.noreply.github.com>
+// SPDX-FileCopyrightText: 2025 taydeo <td12233a@gmail.com>
+//
+// SPDX-License-Identifier: MIT
+
+//Funky rewrite
+
+using System.Linq;
+using Content.Shared.GameTicking;
+using Content.Shared.Roles;
 using Content.Shared.Construction.Prototypes;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -11,16 +26,27 @@ namespace Content.Shared.Preferences
     /// </summary>
     [Serializable]
     [NetSerializable]
-    public sealed class PlayerPreferences
+    public sealed partial class PlayerPreferences //Funky
     {
         private Dictionary<int, ICharacterProfile> _characters;
 
-        public PlayerPreferences(IEnumerable<KeyValuePair<int, ICharacterProfile>> characters, int selectedCharacterIndex, Color adminOOCColor, List<ProtoId<ConstructionPrototype>> constructionFavorites)
+        public PlayerPreferences(
+            IEnumerable<KeyValuePair<int, ICharacterProfile>> characters,
+            int selectedCharacterIndex,
+            Color adminOOCColor,
+            Dictionary<ProtoId<JobPrototype>, JobPriority> jobPriorities,
+            List<ProtoId<ConstructionPrototype>>? constructionFavorites = null)
         {
             _characters = new Dictionary<int, ICharacterProfile>(characters);
             SelectedCharacterIndex = selectedCharacterIndex;
             AdminOOCColor = adminOOCColor;
-            ConstructionFavorites = constructionFavorites;
+            JobPriorities = SanitizeJobPriorities(jobPriorities);
+            ConstructionFavorites = constructionFavorites ?? [];
+        }
+
+        private static Dictionary<ProtoId<JobPrototype>, JobPriority> SanitizeJobPriorities(Dictionary<ProtoId<JobPrototype>, JobPriority> jobPriorities)
+        {
+            return jobPriorities.Where(kvp => kvp.Value != JobPriority.Never).ToDictionary();
         }
 
         /// <summary>
@@ -42,13 +68,10 @@ namespace Content.Shared.Preferences
         ///     The currently selected character.
         /// </summary>
         public ICharacterProfile SelectedCharacter => Characters[SelectedCharacterIndex];
+        public Dictionary<ProtoId<JobPrototype>, JobPriority> JobPriorities { get; set; }
+        public List<ProtoId<ConstructionPrototype>> ConstructionFavorites { get; set; }
 
         public Color AdminOOCColor { get; set; }
-
-        /// <summary>
-        ///    List of favorite items in the construction menu.
-        /// </summary>
-        public List<ProtoId<ConstructionPrototype>> ConstructionFavorites { get; set; } = [];
 
         public int IndexOfCharacter(ICharacterProfile profile)
         {

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2025 Quantum-cross <7065792+Quantum-cross@users.noreply.github.com>
+
+using System.Collections.Generic;
 using System.Linq;
 using Content.Client.Guidebook;
 using Content.Client.Humanoid;
@@ -27,7 +30,9 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.Lobby;
 
-public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState>, IOnStateExited<LobbyState>
+//Funky Rewrite
+
+public sealed partial class LobbyUIController : UIController, IOnStateEntered<LobbyState>, IOnStateExited<LobbyState> // QB
 {
     [Dependency] private readonly IClientPreferencesManager _preferencesManager = default!;
     [Dependency] private readonly IConfigurationManager _configurationManager = default!;
@@ -45,7 +50,10 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
 
     private CharacterSetupGui? _characterSetup;
     private HumanoidProfileEditor? _profileEditor;
+    private JobPriorityEditor? _jobPriorityEditor;
     private CharacterSetupGuiSavePanel? _savePanel;
+
+    public event Action? OnAnyCharacterOrJobChange;
 
     /// <summary>
     /// This is the characher preview panel in the chat. This should only update if their character updates.
@@ -149,11 +157,15 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
     public void OnStateExited(LobbyState state)
     {
         PreviewPanel?.SetLoaded(false);
-        _profileEditor?.Dispose();
-        _characterSetup?.Dispose();
+
+        if (_stateManager.CurrentState is LobbyState lobby)
+        {
+            lobby.Lobby?.CharacterSetupState.RemoveAllChildren();
+        }
 
         _characterSetup = null;
         _profileEditor = null;
+        _jobPriorityEditor = null;
     }
 
     /// <summary>
@@ -167,6 +179,7 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         profileEditor.SetProfile(
             (HumanoidCharacterProfile?) _preferencesManager.Preferences?.SelectedCharacter,
             _preferencesManager.Preferences?.SelectedCharacterIndex);
+        _jobPriorityEditor?.LoadJobPriorities(_preferencesManager.Preferences?.JobPriorities);
     }
 
     /// <summary>
@@ -174,22 +187,7 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
     /// </summary>
     private void RefreshLobbyPreview()
     {
-        if (PreviewPanel == null)
-            return;
-
-        // Get selected character, load it, then set it
-        var character = _preferencesManager.Preferences?.SelectedCharacter;
-
-        if (character is not HumanoidCharacterProfile humanoid)
-        {
-            PreviewPanel.SetSprite(EntityUid.Invalid);
-            PreviewPanel.SetSummaryText(string.Empty);
-            return;
-        }
-
-        var dummy = LoadProfileEntity(humanoid, null, true);
-        PreviewPanel.SetSprite(dummy);
-        PreviewPanel.SetSummaryText(humanoid.Summary);
+        PreviewPanel?.Refresh();
     }
 
     private void RefreshProfileEditor()
@@ -197,6 +195,15 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         _profileEditor?.RefreshAntags();
         _profileEditor?.RefreshJobs();
         _profileEditor?.RefreshLoadouts();
+    }
+
+    private void SaveJobPriorities(Dictionary<ProtoId<JobPrototype>, JobPriority> newJobPriorities)
+    {
+        _preferencesManager.UpdateJobPriorities(newJobPriorities);
+        RefreshLobbyPreview(); // QB add
+        var (characterGui, _) = EnsureGui();
+        characterGui.ReloadCharacterPickers();
+        OnAnyCharacterOrJobChange?.Invoke();
     }
 
     private void SaveProfile()
@@ -212,6 +219,7 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
             return;
 
         _preferencesManager.UpdateCharacter(EditedProfile, EditedSlot.Value);
+        OnAnyCharacterOrJobChange?.Invoke();
         ReloadCharacterSetup();
     }
 
@@ -227,6 +235,8 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         {
             lobbyGui.SwitchState(LobbyGui.LobbyGuiState.Default);
         }
+
+        RefreshLobbyPreview();
     }
 
     private void OpenSavePanel()
@@ -276,9 +286,15 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
             _requirements,
             _markings);
 
+        _jobPriorityEditor = new JobPriorityEditor(_preferencesManager, _prototypeManager, _requirements);
+
+        _jobPriorityEditor.OnPriorityChanged += RefreshLobbyPreview; // QB add
+
+        _jobPriorityEditor.Save += SaveJobPriorities;
+
         _profileEditor.OnOpenGuidebook += _guide.OpenHelp;
 
-        _characterSetup = new CharacterSetupGui(_profileEditor);
+        _characterSetup = new CharacterSetupGui(_profileEditor, _jobPriorityEditor);
 
         _characterSetup.CloseButton.OnPressed += _ =>
         {
@@ -300,6 +316,7 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         {
             _preferencesManager.SelectCharacter(args);
             ReloadCharacterSetup();
+            OnAnyCharacterOrJobChange?.Invoke();
         };
 
         _characterSetup.DeleteCharacter += args =>
@@ -316,6 +333,15 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
                 // Only need to reload character pickers
                 _characterSetup?.ReloadCharacterPickers();
             }
+
+            OnAnyCharacterOrJobChange?.Invoke();
+        };
+
+        _characterSetup.SetCharacterEnable += args =>
+        {
+            _preferencesManager.SetCharacterEnable(args.Item1, args.Item2);
+            _characterSetup?.ReloadCharacterPickers();
+            OnAnyCharacterOrJobChange?.Invoke();
         };
 
         if (_stateManager.CurrentState is LobbyState lobby)
@@ -341,16 +367,6 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
             var loadout = profile.GetLoadoutOrDefault(LoadoutSystem.GetJobPrototype(job.ID), _playerManager.LocalSession, profile.Species, EntityManager, _prototypeManager);
             GiveDummyLoadout(dummy, loadout);
         }
-    }
-
-    /// <summary>
-    /// Gets the highest priority job for the profile.
-    /// </summary>
-    public JobPrototype GetPreferredJob(HumanoidCharacterProfile profile)
-    {
-        var highPriorityJob = profile.JobPriorities.FirstOrDefault(p => p.Value == JobPriority.High).Key;
-        // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract (what is resharper smoking?)
-        return _prototypeManager.Index<JobPrototype>(highPriorityJob.Id ?? SharedGameTicker.FallbackOverflowJob);
     }
 
     public void GiveDummyLoadout(EntityUid uid, RoleLoadout? roleLoadout)
@@ -483,6 +499,16 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         if (humanoid != null && jobClothes)
         {
             DebugTools.Assert(job != null);
+
+            // QB start - Preview antagonist gear when no regular job was chosen.
+            if (job.ID == SharedGameTicker.FallbackOverflowJob &&
+                GetPreferredAntag(humanoid) is { PreviewStartingGear: { } previewGear } antag &&
+                _prototypeManager.TryIndex(previewGear, out var preview))
+            {
+                _spawn.EquipStartingGear(dummyEnt, preview);
+                return dummyEnt;
+            }
+            // QB end
 
             GiveDummyJobClothes(dummyEnt, humanoid, job);
 

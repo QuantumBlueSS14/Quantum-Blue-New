@@ -3,6 +3,7 @@ using Content.Server.Database.Migrations.Postgres;
 using Content.Server.GameTicking.Rules.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.Chat;
+using Content.Shared.Humanoid; //Funky #1290
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mind;
@@ -25,6 +26,7 @@ public sealed class RespawnRuleSystem : GameRuleSystem<RespawnDeadRuleComponent>
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPlayerManager _playerManager = default!;
     [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly SharedHumanoidAppearanceSystem _appearance = default!; //Funky #1290
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -54,7 +56,12 @@ public sealed class RespawnRuleSystem : GameRuleSystem<RespawnDeadRuleComponent>
 
                 if (session.GetMind() is { } mind && TryComp<MindComponent>(mind, out var mindComp) && mindComp.OwnedEntity.HasValue)
                     QueueDel(mindComp.OwnedEntity.Value);
-                GameTicker.MakeJoinGame(session, station, silent: true);
+                // QB start - Queued respawns can outlive their original entity.
+                if (tracker.RespawnProfiles.Remove(player, out var profile))
+                    GameTicker.MakeJoinGame(session, profile, station, silent: true);
+                else
+                    GameTicker.MakeJoinGame(session, station, silent: true);
+                // QB end
                 tracker.RespawnQueue.Remove(player);
             }
         }
@@ -102,6 +109,7 @@ public sealed class RespawnRuleSystem : GameRuleSystem<RespawnDeadRuleComponent>
         if (!respawnTracker.Comp.Players.Contains(player.Comp.PlayerSession.UserId) || respawnTracker.Comp.RespawnQueue.ContainsKey(player.Comp.PlayerSession.UserId))
             return false;
 
+        var profile = _appearance.GetBaseProfile(player.Owner); // QB - Funky #1290
         if (respawnTracker.Comp.RespawnDelay == TimeSpan.Zero)
         {
             if (_station.GetStations().FirstOrNull() is not { } station)
@@ -109,13 +117,21 @@ public sealed class RespawnRuleSystem : GameRuleSystem<RespawnDeadRuleComponent>
 
             if (respawnTracker.Comp.DeleteBody)
                 QueueDel(player);
-            GameTicker.MakeJoinGame(player.Comp.PlayerSession, station, silent: true);
+            // QB - Keep the existing fallback for non-humanoids.
+            if (profile != null)
+                GameTicker.MakeJoinGame(player.Comp.PlayerSession, profile, station, silent: true); //Funky #1290
+            else
+                GameTicker.MakeJoinGame(player.Comp.PlayerSession, station, silent: true);
             return false;
         }
 
         var msg = Loc.GetString("rule-respawn-in-seconds", ("second", respawnTracker.Comp.RespawnDelay.TotalSeconds));
         var wrappedMsg = Loc.GetString("chat-manager-server-wrap-message", ("message", msg));
         _chatManager.ChatMessageToOne(ChatChannel.Server, msg, wrappedMsg, respawnTracker, false, player.Comp.PlayerSession.Channel, Color.LimeGreen);
+
+        // QB - Save the profile at death, before a ghost can take over the session.
+        if (profile != null)
+            respawnTracker.Comp.RespawnProfiles[player.Comp.PlayerSession.UserId] = profile;
 
         respawnTracker.Comp.RespawnQueue[player.Comp.PlayerSession.UserId] = _timing.CurTime + respawnTracker.Comp.RespawnDelay;
 

@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2025 Josh Hilsberg <thejoulesberg@gmail.com>
+// SPDX-FileCopyrightText: 2025 Quantum-cross <7065792+Quantum-cross@users.noreply.github.com>
+// SPDX-FileCopyrightText: 2025 funkystationbot <funky@funkystation.org>
+
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Administration.UI;
@@ -23,6 +27,10 @@ using Content.Shared.Popups;
 using Content.Shared.Silicons.Laws.Components;
 using Content.Shared.Silicons.StationAi;
 using Content.Shared.Verbs;
+using Content.Server.Preferences.Managers; //Funky #1290
+using Content.Shared.Preferences; //Funky #1290
+using Content.Shared.Humanoid; //Funky #1290
+using Content.Server.Traits; // QB
 using Robust.Server.Console;
 using Robust.Server.GameObjects;
 using Robust.Server.Player;
@@ -65,6 +73,9 @@ namespace Content.Server.Administration.Systems
         [Dependency] private readonly SharedPopupSystem _popup = default!;
         [Dependency] private readonly StationSystem _stations = default!;
         [Dependency] private readonly StationSpawningSystem _spawning = default!;
+        [Dependency] private readonly IServerPreferencesManager _prefsManager = default!; //Funky #1290
+        [Dependency] private readonly SharedHumanoidAppearanceSystem _humanoidAppearance = default!; //Funky #1290
+        [Dependency] private readonly TraitSystem _traits = default!; // QB
         [Dependency] private readonly ExamineSystemShared _examine = default!;
         [Dependency] private readonly AdminFrozenSystem _freeze = default!;
         [Dependency] private readonly IPlayerManager _playerManager = default!;
@@ -133,53 +144,57 @@ namespace Content.Server.Administration.Systems
                     prayerVerb.Impact = LogImpact.Low;
                     args.Verbs.Add(prayerVerb);
 
-                    // Spawn - Like respawn but on the spot.
-                    args.Verbs.Add(new Verb()
+                    //Funky #1290 - Spawn a specific character, including slots with duplicate names.
+                    if (_prefsManager.TryGetCachedPreferences(targetActor.PlayerSession.UserId, out var pref)) // QB
                     {
-                        Text = Loc.GetString("admin-player-actions-spawn"),
-                        Category = VerbCategory.Admin,
-                        Act = () =>
+                        var spawnCategory = new VerbCategory("admin-player-actions-spawn", null); // QB
+                        foreach (var (slot, profile) in pref.Characters)
                         {
-                            if (!_transformSystem.TryGetMapOrGridCoordinates(args.Target, out var coords))
+                            if (profile is not HumanoidCharacterProfile humanoidProfile) //Funky #1368 - JoulesBerg
+                                continue;
+
+                            args.Verbs.Add(new Verb
                             {
-                                _popup.PopupEntity(Loc.GetString("admin-player-spawn-failed"), args.User, args.User);
-                                return;
-                            }
+                                Text = $"{slot}. {profile.Name}",
+                                Category = spawnCategory, // QB
+                                Act = () => SpawnCharacter(humanoidProfile, true), // QB - #1368
+                                ConfirmationPopup = true,
+                                Impact = LogImpact.High,
+                            });
+                        }
+                    }
 
-                            var stationUid = _stations.GetOwningStation(args.Target);
-
-                            var profile = _gameTicker.GetPlayerProfile(targetActor.PlayerSession);
-                            var mobUid = _spawning.SpawnPlayerMob(coords.Value, null, profile, stationUid);
-
-                            if (_mindSystem.TryGetMind(args.Target, out var mindId, out var mindComp))
-                                _mindSystem.TransferTo(mindId, mobUid, true, mind: mindComp);
-
-                        },
-                        ConfirmationPopup = true,
-                        Impact = LogImpact.High,
-                    });
-
-                    // Clone - Spawn but without the mind transfer, also spawns at the user's coordinates not the target's
-                    args.Verbs.Add(new Verb()
+                    // QB start - Clone the body, independent of the current lobby selection.
+                    if (_humanoidAppearance.GetBaseProfile(args.Target) is { } source)
                     {
-                        Text = Loc.GetString("admin-player-actions-clone"),
-                        Category = VerbCategory.Admin,
-                        Act = () =>
+                        args.Verbs.Add(new Verb
                         {
-                            if (!_transformSystem.TryGetMapOrGridCoordinates(args.User, out var coords))
-                            {
-                                _popup.PopupEntity(Loc.GetString("admin-player-spawn-failed"), args.User, args.User);
-                                return;
-                            }
+                            Text = Loc.GetString("admin-player-actions-clone"),
+                            Category = VerbCategory.Admin,
+                            Act = () => SpawnCharacter(source, false),
+                            ConfirmationPopup = true,
+                            Impact = LogImpact.High,
+                        });
+                    }
 
-                            var stationUid = _stations.GetOwningStation(args.Target);
+                    void SpawnCharacter(HumanoidCharacterProfile character, bool transferMind)
+                    {
+                        var origin = transferMind ? args.Target : args.User;
+                        if (!_transformSystem.TryGetMapOrGridCoordinates(origin, out var coords))
+                        {
+                            _popup.PopupEntity(Loc.GetString("admin-player-spawn-failed"), args.User, args.User);
+                            return;
+                        }
 
-                            var profile = _gameTicker.GetPlayerProfile(targetActor.PlayerSession);
-                            _spawning.SpawnPlayerMob(coords.Value, null, profile, stationUid);
-                        },
-                        ConfirmationPopup = true,
-                        Impact = LogImpact.High,
-                    });
+                        var station = _stations.GetOwningStation(args.Target);
+                        var mob = _spawning.SpawnPlayerMob(coords.Value, null, character, station);
+                        if (transferMind && _mindSystem.TryGetMind(args.Target, out var mindId, out var mind))
+                            _mindSystem.TransferTo(mindId, mob, true, mind: mind);
+
+                        //Funky 8adebd2391a (taydeo) - QB applies traits after transfer for role blacklists.
+                        _traits.ApplyTraits(mob, character);
+                    }
+                    // QB end
 
                     // PlayerPanel
                     args.Verbs.Add(new Verb

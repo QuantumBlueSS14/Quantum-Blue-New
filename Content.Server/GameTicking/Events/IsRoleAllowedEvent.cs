@@ -20,5 +20,6 @@ public struct IsRoleAllowedEvent(
     public readonly ICommonSession Player = player;
     public readonly List<ProtoId<JobPrototype>>? Jobs = jobs;
     public readonly List<ProtoId<AntagPrototype>>? Antags = antags;
+    public Content.Shared.Preferences.HumanoidCharacterProfile? Profile; // QB - Explicit late-join choice.
     public bool Cancelled = cancelled;
 }
