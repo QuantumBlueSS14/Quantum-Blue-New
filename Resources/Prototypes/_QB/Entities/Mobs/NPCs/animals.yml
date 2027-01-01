@@ -145,6 +145,7 @@
       behaviors:
       - !type:GibBehavior
         recursive: false
+  - type: SoundWhileAlive
   - type: AmbientSound
     enabled: true
     volume: -3
