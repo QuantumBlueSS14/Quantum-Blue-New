@@ -462,7 +462,19 @@
   id: Slasher
   components:
   - type: SlasherRule
-    spawnShuttlePath: /Maps/_QB/Nonstations/SlasherSpawnShuttle.yml
+    spawnShuttlePath: /Maps/Nonstations/slasher.yml
+  - type: SlasherGoalScalingConfig
+    minInsertions: 6
+    maxInsertions: 10
+    minPlayersForGoal: 15
+    maxPlayersForGoal: 40
+  - type: SlasherVictoryConfig
+    victoryLobbyMusicCollection: SlasherVictoryRoundEnd
+  - type: SlasherItemRecoveryConfig
+    criticalStarterKitPrototypes:
+    - SlasherPDA
+    nukeDiskDropSearchRadius: 4
+  - type: SlasherDeathMazeConfig
     deathMazeMinimumReachableTiles: 50
     deathMazeSpawnMinSeparation: 4
     requireDeathMazeAtmosphere: true
@@ -470,13 +482,10 @@
     requireDeathMazePower: true
     deathMazeMinimumPoweredLights: 1
     deathMazeSampleLineCount: 27
-    deathMazeSampleLineLength: 66
+    deathMazeSampleLineLength: 99
     deathMazePortalPrototype: MidroundAntagTeleporter
-    deathMazeAdditionalPortalCount: 4
-    criticalStarterKitPrototypes:
-    - SlasherPDA
-    nukeDiskDropSearchRadius: 4
-    victoryLobbyMusicCollection: SlasherVictoryRoundEnd
+    deathMazeAdditionalPortalCount: 2
+    deathMazePortalSpawnDelay: 120
   - type: GameRule
     minPlayers: 0
     maxPlayers: 40
@@ -489,7 +498,7 @@
     - SlasherFeedSoulFragmentsObjective
     - SlasherDoNotKillFlavorObjective
   - type: LoadMapRule
-    mapPath: /Maps/_QB/Nonstations/SlasherSpawnShuttle.yml
+    mapPath: /Maps/Nonstations/slasher.yml
   - type: RuleGrids
   - type: AntagLoadProfileRule
   - type: AntagSelection
@@ -500,6 +509,8 @@
       playerRatio: 15
       spawnerPrototype: SpawnPointGhostSlasher
       startingGear: SlasherGear
+      roleLoadout:
+      - RoleSurvivalSlasher
       components:
       - type: FlashWeakness
       - type: Hunger
@@ -537,6 +548,9 @@
         beatInterval: 1.2
         heartbeatSound:
           path: /Audio/_Goobstation/Heretic/heartbeat.ogg
+      - type: RandomMetadata
+        nameSegments:
+        - NamesSlasher
       - type: Prying
         pryPowered: true
         force: true

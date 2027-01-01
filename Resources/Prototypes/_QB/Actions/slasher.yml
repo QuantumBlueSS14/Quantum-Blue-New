@@ -104,8 +104,8 @@
     raiseOnAction: true
     useDelay: 10
     icon:
-      sprite: Structures/meat_spike.rsi
-      state: spikebloody
+      sprite: Structures/Specific/Anomalies/shadow_anom.rsi
+      state: anom
   - type: TargetAction
     checkCanAccess: false
     range: 0

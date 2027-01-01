@@ -48,6 +48,9 @@ public sealed class SlasherVictorySystem : EntitySystem
     /// <param name="args">Victory timer event data.</param>
     private void OnVictoryTimerFired(Entity<SlasherRuleComponent> rule, ref SlasherVictoryTimerFiredEvent args)
     {
+        if (!TryComp<SlasherVictoryConfigComponent>(rule, out var config))
+            throw new InvalidOperationException($"Slasher rule entity {ToPrettyString(rule.Owner)} is missing required {nameof(SlasherVictoryConfigComponent)}.");
+
         // 1. Global stinger.
         _audio.PlayGlobal(new SoundPathSpecifier("/Audio/Items/Anomaly/shadow_crit.ogg"), Filter.Broadcast(), recordReplay: true, AudioParams.Default.WithVolume(-3f));
 
@@ -64,10 +67,10 @@ public sealed class SlasherVictorySystem : EntitySystem
         SpawnDeathMazeBoss();
 
         // 6. Override round-end lobby playlist for this victory.
-        _contentAudio.TrySetNextRoundEndLobbyPlaylist(rule.Comp.VictoryLobbyMusicCollection);
+        _contentAudio.TrySetNextRoundEndLobbyPlaylist(config.VictoryLobbyMusicCollection);
 
         // 7. End the round directly (nuke-style) with a 5-minute restart countdown.
-        _roundEnd.EndRound(rule.Comp.VictoryRoundEndDelay);
+        _roundEnd.EndRound(config.VictoryRoundEndDelay);
     }
 
     /// <summary>

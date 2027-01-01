@@ -16,8 +16,10 @@
     - SlasherSetClown
     - SlasherSetGriffy
     - SlasherSetCaptain
+    - SlasherSetSpaceman
     setToVariantGear:
       SlasherSetClown: SlasherGearClown
       SlasherSetGriffy: SlasherGearGriffy
       SlasherSetCaptain: SlasherGearCaptain
+      SlasherSetSpaceman: SlasherGearSpaceman
 

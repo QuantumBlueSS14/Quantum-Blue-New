@@ -85,6 +85,7 @@ slasher-place-invalid-too-far = That placement is too far away. Move within {$di
 slasher-place-invalid-no-grid = You must place that on station flooring.
 slasher-place-invalid-space = You can't place that on space or empty tiles.
 slasher-place-invalid-blocked = Something blocks that tile.
+slasher-effigy-build-blocked = Something blocks that tile.
 
 # Effigy placement and insertion
 slasher-action-place-effigy-name = Plant Effigy
@@ -92,6 +93,7 @@ slasher-action-place-effigy-desc = Place your shared blood effigy at a target lo
 slasher-action-locate-effigy-name = Locate Effigy
 slasher-action-locate-effigy-desc = Manifest a ritual locator in a temporary pocket while your effigy still stands.
 slasher-effigy-place-invalid = You can't plant the effigy there.
+slasher-effigy-place-not-on-station = You must enter the station through the shuttle rift before planting your effigy.
 slasher-effigy-place-no-rule = The ritual cannot begin right now.
 slasher-effigy-place-already = Your ritual already has an effigy.
 slasher-effigy-place-active = An active effigy already exists.
@@ -137,11 +139,11 @@ slasher-action-weapon-recall-name = Recall Weapon
 slasher-action-weapon-recall-desc = Mark a held weapon on first use, then recall it to your hand from anywhere on second use.
 
 # Chainsaw
-slasher-chainsaw-verb-start = Start chainsaw
+slasher-chainsaw-verb-start = Start chainsaw (no fuel needed)
 slasher-chainsaw-verb-stop = Stop chainsaw
 slasher-chainsaw-popup-started = The chainsaw roars to life.
 slasher-chainsaw-popup-stopped = The chainsaw winds down.
-slasher-chainsaw-activate-unwielded = You need both hands on the chainsaw before you can start it.
+slasher-chainsaw-activate-unwielded = You need both hands on the chainsaw before you can start it (fuel is not required).
 
 # Death and maze teleport
 slasher-death-mist = Dark mists pour from your wounds as you fall...
@@ -155,10 +157,13 @@ slasher-gear-window-title = Slasher's Gear
 slasher-gear-window-description = Pick {$maxCount} cosmetic set from the bag.
 
 slasher-gear-set-clown-name = Clown Set
-slasher-gear-set-clown-description = Includes: bloody white clown gloves, slasher clown mask, jumpsuit, coat, and clown shoes.
+slasher-gear-set-clown-description = Includes: bloody white clown gloves, slasher clown voice mask, jumpsuit, coat, and clown shoes.
 
 slasher-gear-set-griffy-name = Griffy Set
-slasher-gear-set-griffy-description = Includes: griffy head, griffy suit, and griffy PDA.
+slasher-gear-set-griffy-description = Includes: griffy head and griffy suit.
 
 slasher-gear-set-captain-name = Captain Set
 slasher-gear-set-captain-description = Includes: slasher captain cap, Slasher's Captain Carapace, Slasher captain's jumpsuit, bloody captain gloves, and slasher's jump boots.
+
+slasher-gear-set-spaceman-name = Spaceman Set
+slasher-gear-set-spaceman-description = Includes: slasher spaceman helmet, mask, jumpsuit, EVA suit, advanced magboots, gloves, and a quantum air tank.
