@@ -1,0 +1,6 @@
+- type: entity
+  id: NanotrasenArrivals
+  parent:
+    - BaseStation
+    - BaseStationNanotrasen
+  categories: [ HideSpawnMenu ]

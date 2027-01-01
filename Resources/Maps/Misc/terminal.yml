@@ -71,7 +71,7 @@ entities:
     - type: Fixtures
       fixtures: {}
     - type: BecomesStation
-      id: Empty
+      id: Arrivals # Quantum Blue
     - type: OccluderTree
     - type: Shuttle
       dampingModifier: 0.25
