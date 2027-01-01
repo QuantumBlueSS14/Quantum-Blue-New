@@ -8,7 +8,8 @@ using Robust.Client.UserInterface.XAML;
 using Robust.Shared;
 using Robust.Shared.Configuration;
 using Content.Shared._EE.CCVar; // EE
-using Content.Shared._VDS.CCVars; // VDS
+using Content.Shared._VDS.CCVars;
+using Content.Client.UserInterface.ControlExtensions; // VDS
 
 namespace Content.Client.Options.UI.Tabs;
 
@@ -78,14 +79,23 @@ public sealed partial class AudioTab : Control
         Control.AddOptionCheckBox(CCVars.BwoinkSoundEnabled, BwoinkSoundCheckBox);
 
         // VDS start
-        var acousticEnable = Control.AddOptionCheckBox(VCCVars.AcousticEnable, AcousticEnableCheckBox);
+        var acousticEnable = Control.AddOptionCheckBox(VCCVars.AdvanceAudioToggle, AcousticEnableCheckBox);
         acousticEnable.ImmediateValueChanged += UpdateAcousticButtons;
-        Control.AddOptionCheckBox(VCCVars.AcousticHighResolution, AcousticHighResolutionCheckBox);
+
+        Control.AddOptionCheckBox(VCCVars.AARaycastHighResolution, AcousticHighResolutionCheckBox);
         Control.AddOptionSlider(
-            VCCVars.AcousticReflectionCount,
+            VCCVars.AARaycastReflectionCount,
             SliderAcousticReflectionCount,
-            _cfg.GetCVar(VCCVars.AcousticReflectionCountMinimum),
-            _cfg.GetCVar(VCCVars.AcousticReflectionCountMaximum));
+            _cfg.GetCVar(VCCVars.AARaycastReflectionCountMinimum),
+            _cfg.GetCVar(VCCVars.AARaycastReflectionCountMaximum));
+
+        var acousticPressureEnable = Control.AddOptionCheckBox(VCCVars.AAFilterPressureToggle, AcousticEnableLowPressureFilterCheckBox);
+        acousticPressureEnable.ImmediateValueChanged += UpdateAcousticPressureFilterButtons;
+
+        var pressureMinVolumeSlider = Control.AddOptionPercentSlider(
+            VCCVars.AAFilterPressureMinimumGain,
+            SliderAcousticLowPressureMinimumVolume);
+        pressureMinVolumeSlider.ImmediateValueChanged += OnAcousticLowPressureMinVolumeSliderChanged;
         // VDS end
 
         Control.Initialize();
@@ -96,7 +106,10 @@ public sealed partial class AudioTab : Control
         base.EnteredTree();
         _admin.AdminStatusUpdated += UpdateAdminButtonsVisibility;
         UpdateAdminButtonsVisibility();
-        UpdateAcousticButtons(_cfg.GetCVar(VCCVars.AcousticEnable)); // VDS
+        UpdateAcousticButtons(_cfg.GetCVar(VCCVars.AdvanceAudioToggle)); // VDS
+        UpdateAcousticPressureFilterButtons(
+                _cfg.GetCVar(VCCVars.AdvanceAudioToggle)
+                && _cfg.GetCVar(VCCVars.AAFilterPressureToggle)); // VDS
     }
 
     protected override void ExitedTree()
@@ -105,7 +118,6 @@ public sealed partial class AudioTab : Control
         _admin.AdminStatusUpdated -= UpdateAdminButtonsVisibility;
     }
 
-
     private void UpdateAdminButtonsVisibility()
     {
         BwoinkSoundCheckBox.Visible = _admin.IsActive();
@@ -113,8 +125,26 @@ public sealed partial class AudioTab : Control
 
     private void UpdateAcousticButtons(bool value) // VDS
     {
-        AcousticHighResolutionCheckBox.Visible = value is true;
-        SliderAcousticReflectionCount.Visible = value is true;
+        AcousticSettingsContainer.Visible = value is true;
+        // AcousticHighResolutionCheckBox.Visible = value is true;
+        // SliderAcousticReflectionCount.Visible = value is true;
+        // AcousticsWipWarningLabel.Visible = value is true;
+        // AcousticEnableLowPressureFilterCheckBox.Visible = value is true;
+    }
+
+    private void UpdateAcousticPressureFilterButtons(bool value) // VDS
+    {
+        AcousticLowPressureSettingsContainer.Visible = value is true;
+    }
+
+    private void OnAcousticLowPressureMinVolumeSliderChanged(float value) // VDS
+    {
+        if (value == 0f)
+            AcousticLowPressureSubtext.Text = Loc.GetString("ui-options-acoustics-low-pressure-subtext-zero-volume");
+        else if (value == 1f)
+            AcousticLowPressureSubtext.Text = Loc.GetString("ui-options-acoustics-low-pressure-subtext-max-volume");
+        else
+            AcousticLowPressureSubtext.Text = " ";
     }
 
     private void OnMasterVolumeSliderChanged(float value)
